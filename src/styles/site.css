@@ -315,7 +315,7 @@ footer nav a { padding: 10px 0; }
   .silk-meter { order: 3; flex: 1 0 100%; margin-right: -68px; max-width: none; }
   #night-leave { top: 8px; right: 6px; }
   .tale-title { max-width: none; padding-top: 44vw; }
-  .hang { right: 12%; }
+  .hang { right: 36%; }
   .hang i { height: 20vw; }
   .tale-body section { grid-template-columns: 1fr; }
   .tale-body h2 { padding: 0; }
