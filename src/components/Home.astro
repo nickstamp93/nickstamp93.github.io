@@ -1,0 +1,229 @@
+---
+import Page from '../layouts/Page.astro';
+import Twigs from './Twigs.astro';
+import { groups, projects, type Lang } from '../data/projects';
+import { stories } from '../data/stories';
+import { bugs, copy, email, path, silks, steps } from '../data/copy';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = copy[lang];
+const other: Lang = lang === 'en' ? 'el' : 'en';
+const find = (id: string) => projects.find((p) => p.id === id)!;
+const told = new Set(stories.map((s) => s.id));
+
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Nick Stampoulis', alternateName: 'Νίκος Σταμπουλής',
+  jobTitle: 'Senior Android Engineer', url: Astro.site?.href, worksFor: { '@type': 'Organization', name: 'Kaizen Gaming' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Aristotle University of Thessaloniki' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Thessaloniki', addressCountry: 'GR' },
+  sameAs: ['https://github.com/nickstamp93', 'https://www.linkedin.com/in/nstampoulis/'],
+};
+---
+
+<Page lang={lang} title={t.title} description={t.description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  <a class="skip" href="#list">{t.skip}</a>
+  <main>
+    <section id="top" class="wrap" aria-label="Nick Stampoulis">
+      <span id="web" class="web-stop"></span>
+      <div id="stage" class="stage">
+        <div class="sky night"></div>
+        <div class="sky dawn"></div>
+        <Twigs />
+        <canvas id="silk" aria-hidden="true"></canvas>
+
+        <div class="web-intro">
+          <h2>{t.webTitle}</h2>
+          <p>{t.webHelp[0]}<a href="#list">{t.webHelp[1]}</a>{t.webHelp[2]}</p>
+        </div>
+
+        <div class="threads" aria-hidden="true">{groups.map((g) => <span data-thread={g.id}>{g.name[lang]}</span>)}</div>
+
+        <div id="drops" class="drops" inert>
+          {projects.map((p) => (
+            <button type="button" data-id={p.id} aria-expanded="false" aria-controls="card" class:list={{ flagship: p.flagship }}>
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <header>
+          <a class="name" href="#top">Nick <span>Stampoulis</span></a>
+          <nav aria-label={lang === 'el' ? 'Ενότητες' : 'Sections'}>
+            <a href="#list">{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#bugs">{t.nav.bugs}</a><a href="#contact">{t.nav.contact}</a>
+          </nav>
+          <div class="switches">
+            <button type="button" id="sound" aria-pressed="false">{t.sound}</button>
+            <button type="button" id="yarn" aria-pressed="false">{t.noSpiders}</button>
+            <a class="lang" href={path(other)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
+          </div>
+        </header>
+
+        <a class="tally" id="tally" href="#bugs" hidden><b>0</b>/5 <span>{t.caughtOf}</span></a>
+
+        <aside id="card" class="card" data-open="false" aria-labelledby="card-name" inert>
+          <button type="button" id="card-close" aria-label={t.close}>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          </button>
+          <div class="card-top">
+            <img id="card-icon" src="/icons/efuel.webp" alt="" width="64" height="64" />
+            <div><h3 id="card-name" tabindex="-1"></h3><p id="card-group"></p></div>
+          </div>
+          <p id="card-blurb"></p>
+          <ul id="card-facts"></ul>
+          <div id="card-links"></div>
+          <a id="card-story" href="#list">{t.readStory}</a>
+          <div id="card-kin"><p>{t.sameThread}</p><div id="card-kin-list"></div></div>
+        </aside>
+      </div>
+
+      <div id="hero" class="hero">
+        {lang === 'en' ? (
+          <h1><span data-tether-small="0.22">I</span> <span data-tether-small="0.4">weave</span> <span data-tether data-tether-small="0.4">apps</span> people <span data-tether>use</span> every <span data-tether>day.</span></h1>
+        ) : (
+          <h1 class="long"><span data-tether data-tether-small="0.3">Υφαίνω</span> <span data-tether data-tether-small="0.4">εφαρμογές</span> που <span data-tether>ανοίγεις</span> <span data-tether>κάθε</span> <span data-tether>μέρα.</span></h1>
+        )}
+        <p>{t.intro}</p>
+        <div class="actions">
+          <a class="primary" href="#web">{t.seeProjects}</a>
+          <a href={`mailto:${email}`}>{t.emailMe}</a>
+        </div>
+      </div>
+      <p class="nudge"><span class="mouse">{t.nudgeMouse}</span><span class="thumb">{t.nudgeThumb}</span></p>
+    </section>
+
+    <section id="list" class="day stories">
+      <h2>{t.storiesTitle}</h2>
+      {stories.map((s) => {
+        const p = find(s.id);
+        return (
+          <article class:list={['tale', { wide: s.wide }]}>
+            <a class="tale-art" href={path(lang, `work/${s.id}/`)} tabindex="-1" aria-hidden="true" style={`--bg:${s.art ?? p.bg}`}>
+              {s.shots.slice(0, s.wide ? 1 : 2).map((shot) => (
+                <img src={`/shots/${shot.src}.webp`} alt="" loading="lazy" width={s.wide ? 1400 : 540} height={s.wide ? 788 : 1180} />
+              ))}
+            </a>
+            <div class="tale-text">
+              <p class="tale-name"><img src={`/icons/${p.id}.webp`} alt="" width="34" height="34" style={`background:${p.bg}`} />{p.name}</p>
+              <h3><a href={path(lang, `work/${s.id}/`)}>{s.title[lang]}</a></h3>
+              <p>{s.problem[lang]}</p>
+              <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel[lang]}</p>
+              {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{s.live === 'fuel' ? t.liveFuel : t.liveKino}</span></p>}
+              <a class="go" href={path(lang, `work/${s.id}/`)}>{t.readStory}<span class="sr">: {p.name}</span></a>
+            </div>
+          </article>
+        );
+      })}
+
+      <h2 class="more">{t.moreTitle}</h2>
+      {groups.map((g) => {
+        const rest = projects.filter((p) => p.group === g.id && !told.has(p.id));
+        return rest.length > 0 && (
+          <div class="strand">
+            <h3>{g.name[lang]}</h3>
+            <ul>
+              {rest.map((p) => (
+                <li>
+                  <img src={`/icons/${p.id}.webp`} alt="" width="48" height="48" loading="lazy" style={`background:${p.bg}`} />
+                  <div><h4>{p.name}</h4><p>{p.blurb[lang]}</p><p class="facts">{p.facts[lang].join('. ')}.</p></div>
+                  <p class="links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noreferrer">{(lang === 'el' && l.el) || l.label}<span class="sr">: {p.name}</span></a>)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </section>
+
+    <section id="about" class="day silks">
+      <div class="lead"><h2>{t.silksTitle}</h2><p>{t.silksIntro}</p></div>
+      <ol>
+        {silks.map((s) => (
+          <li data-silk={s.kind}>
+            <canvas aria-hidden="true"></canvas>
+            <p class="silk-name">{s.silk[lang]}</p>
+            <div><h3>{s.skill[lang]}</h3><p>{s.text[lang]}</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="day path">
+      <h2>{t.pathTitle}</h2>
+      <ol>{steps.map((s) => <li><span>{s.when[lang]}</span><div><h3>{s.what[lang]}</h3><p>{s.where[lang]}</p></div></li>)}</ol>
+    </section>
+
+    <section id="bugs" class="dusk bugs">
+      <div class="lead">
+        <h2>{t.bugsTitle}</h2>
+        <div>
+          <p>{t.bugsIntro}</p>
+          <button type="button" class="primary" id="shift">{t.startShift}</button>
+        </div>
+      </div>
+      <ul id="case">
+        {bugs.map((b) => (
+          <li data-bug={b.id}>
+            <canvas aria-hidden="true"></canvas>
+            <h3>{b.name[lang]}</h3>
+            <p>{b.text[lang]}</p>
+            <p class="count" data-none={t.notCaught} data-some={t.caughtOf}>{t.notCaught}</p>
+          </li>
+        ))}
+      </ul>
+      <p id="gold" class="gold" hidden>{t.goldTitle} <a href={path(lang, 'how-its-spun/')}>{t.goldLink}</a></p>
+    </section>
+
+    <section id="contact" class="nightfall">
+      <div class="guests">
+        <canvas id="guests" aria-hidden="true"></canvas>
+        <div class="guests-text">
+          <h2>{t.guestsTitle}</h2>
+          <p>{t.guestsIntro}</p>
+          <button type="button" class="quiet" id="leave">{t.guestsButton}</button>
+          <p id="guests-note" role="status" data-done={t.guestsDone} data-count={t.guestsCount} data-offline={t.guestsOffline}></p>
+        </div>
+      </div>
+      <footer>
+        <h2>{t.contactTitle}</h2>
+        <a class="big" href={`mailto:${email}`}>{email}</a>
+        <canvas id="pull" aria-hidden="true"></canvas>
+        <nav aria-label={t.elsewhere}>
+          <a href="https://www.linkedin.com/in/nstampoulis/">LinkedIn</a>
+          <a href="https://github.com/nickstamp93">GitHub</a>
+          <a href="https://play.google.com/store/apps/dev?id=9079495187558250222">Google Play</a>
+          <a href="https://apps.apple.com/developer/id1805093478">App Store</a>
+        </nav>
+      </footer>
+    </section>
+  </main>
+
+  <a id="climber" href="#top" aria-label={t.climb} title={t.climb}><canvas aria-hidden="true"></canvas></a>
+  <p id="toast" role="status"></p>
+
+  <dialog id="night" aria-labelledby="night-title">
+    <canvas id="night-field" tabindex="-1" aria-hidden="true"></canvas>
+    <div class="hud" aria-hidden="true">
+      <p>{t.game.score} <b id="hud-score">0</b></p>
+      <p class="silk-meter">{t.game.silk} <i><i id="hud-silk"></i></i></p>
+      <p>{t.game.time} <b id="hud-time">60</b></p>
+    </div>
+    <button type="button" id="night-leave">{t.game.leave}</button>
+    <div class="panel" id="night-panel">
+      <h2 id="night-title" tabindex="-1" data-ready={t.game.title} data-over={t.game.over}>{t.game.title}</h2>
+      <p id="night-text" data-ready={t.game.ready} data-none={t.game.none}>{t.game.ready}</p>
+      <p id="night-keys">{t.game.keys}</p>
+      <p id="night-score" hidden></p>
+      <ul id="night-list" hidden></ul>
+      <div class="actions">
+        <button type="button" class="primary" id="night-start" data-start={t.game.start} data-again={t.game.again}>{t.game.start}</button>
+        <button type="button" class="quiet" id="night-share" hidden>{t.game.share}</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    import '../web/main';
+    import '../web/below';
+  </script>
+</Page>

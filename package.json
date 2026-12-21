@@ -1,0 +1,20 @@
+{
+  "name": "nickstamp93.github.io",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 4391",
+    "build": "astro build",
+    "preview": "astro preview --port 4391",
+    "typecheck": "tsc --noEmit",
+    "deploy": "tsc --noEmit && astro build && sh scripts/publish.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/commissioner": "^5.3.1",
+    "astro": "^7.3.8",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

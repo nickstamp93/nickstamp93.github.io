@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+import type { Lang } from '../data/projects';
+import { copy, path } from '../data/copy';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = copy[lang], b = t.behindSilk;
+const other: Lang = lang === 'en' ? 'el' : 'en';
+const dials = [['tension', b.tension, 300, 5200, 2100], ['damping', b.damping, 4, 90, 24], ['legs', b.legs, 70, 175, 100], ['spokes', b.spokes, 9, 40, 26]] as const;
+---
+
+<Page lang={lang} title={`${b.title}. Nick Stampoulis`} description={t.description} at="how-its-spun/" hidden>
+  <main class="shop">
+    <div class="tale-bar"><a class="name" href={path(lang)}>{t.story.back}</a><a class="lang" href={path(other, 'how-its-spun/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a></div>
+    <div class="shop-top" id="shop-locked" hidden>
+      <h1>{b.lockedTitle}</h1><p>{b.lockedText}</p>
+      <p class="actions"><a class="primary" href={path(lang, '#bugs')}>{t.startShift}</a></p>
+    </div>
+    <div id="shop-open">
+      <div class="shop-top"><h1>{b.title}</h1><p>{b.intro}</p></div>
+      <canvas id="bench" aria-hidden="true"></canvas>
+      <form class="dials" onsubmit="return false">
+        {dials.map(([id, label, min, max, value]) => <label>{label}<input type="range" id={`dial-${id}`} min={min} max={max} value={value} /></label>)}
+        <button type="reset" class="quiet">{b.reset}</button>
+      </form>
+      <div class="shop-notes">{b.notes.map(([h, p]) => <section><h2>{h}</h2><p>{p}</p></section>)}</div>
+    </div>
+  </main>
+  <script>import '../web/workshop';</script>
+</Page>

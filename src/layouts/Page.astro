@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/commissioner/full.css';
+import '../styles/site.css';
+import latin from '@fontsource-variable/commissioner/files/commissioner-latin-full-normal.woff2?url';
+import greek from '@fontsource-variable/commissioner/files/commissioner-greek-full-normal.woff2?url';
+import type { Lang } from '../data/projects';
+import { path } from '../data/copy';
+
+interface Props { lang: Lang; title: string; description: string; at?: string; hidden?: boolean; bare?: boolean }
+const { lang, title, description, at = '', hidden, bare } = Astro.props;
+const here = new URL(path(lang, at), Astro.site).href;
+const card = new URL(`/share-${lang}.png`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c1424" />
+    {hidden && <meta name="robots" content="noindex" />}
+    {!hidden && !bare && (
+      <Fragment>
+        <link rel="canonical" href={here} />
+        <link rel="alternate" hreflang="en" href={new URL(path('en', at), Astro.site).href} />
+        <link rel="alternate" hreflang="el" href={new URL(path('el', at), Astro.site).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL(path('en', at), Astro.site).href} />
+      </Fragment>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'el' ? 'el_GR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" href={latin} crossorigin />
+    {lang === 'el' && <link rel="preload" as="font" type="font/woff2" href={greek} crossorigin />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body><slot /></body>
+</html>

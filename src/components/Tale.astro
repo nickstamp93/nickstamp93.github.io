@@ -1,0 +1,56 @@
+---
+import Page from '../layouts/Page.astro';
+import { projects, type Lang } from '../data/projects';
+import { stories } from '../data/stories';
+import { copy, path } from '../data/copy';
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const t = copy[lang];
+const other: Lang = lang === 'en' ? 'el' : 'en';
+const at = stories.findIndex((s) => s.id === id);
+const s = stories[at], next = stories[(at + 1) % stories.length];
+const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id === next.id)!;
+---
+
+<Page lang={lang} title={`${p.name}: ${s.title[lang]}. Nick Stampoulis`} description={s.problem[lang]} at={`work/${id}/`}>
+  <main class:list={['tale-page', { wide: s.wide }]}>
+    <header class="tale-head">
+      <div class="tale-bar">
+        <a class="name" href={path(lang, '#list')}>{t.story.back}</a>
+        <a class="lang" href={path(other, `work/${id}/`)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
+      </div>
+      <div class="hang" aria-hidden="true"><i></i><img src={`/icons/${id}.webp`} alt="" width="116" height="116" style={`background:${p.bg}`} /></div>
+      <div class="tale-title">
+        <p>{p.name}</p>
+        <h1>{s.title[lang]}</h1>
+        <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel[lang]}</p>
+        {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{s.live === 'fuel' ? t.liveFuel : t.liveKino}</span></p>}
+      </div>
+    </header>
+
+    <div class="tale-body">
+      <section><h2>{t.story.problem}</h2><p>{s.problem[lang]}</p></section>
+      <div class="shots" role="group" aria-label={`${lang === 'el' ? 'Οθόνες από' : 'Screens from'} ${p.name}`} tabindex="0">
+        {s.shots.map((shot) => <img src={`/shots/${shot.src}.webp`} alt={shot.alt[lang]} loading="lazy" width={s.wide ? 1400 : 540} height={s.wide ? 788 : 1180} />)}
+      </div>
+      <section><h2>{t.story.built}</h2><ul>{s.built[lang].map((b) => <li>{b}</li>)}</ul></section>
+      <section>
+        <h2>{t.story.result}</h2>
+        <div>
+          <p>{s.result[lang]}</p>
+          <p class="made">{t.story.madeWith} {p.facts[lang][p.facts[lang].length - 1]}.</p>
+          <p class="actions">{p.links.map((l, i) => <a class={i ? 'dark' : 'primary'} href={l.href} target="_blank" rel="noreferrer">{(lang === 'el' && l.el) || l.label}</a>)}</p>
+        </div>
+      </section>
+    </div>
+
+    <a class="tale-next" href={path(lang, `work/${next.id}/`)}>
+      <img src={`/icons/${next.id}.webp`} alt="" width="72" height="72" loading="lazy" style={`background:${np.bg}`} />
+      <span>{t.story.next}</span><b>{next.title[lang]}</b>
+    </a>
+  </main>
+  <script>
+    import { showLive } from '../web/live';
+    void showLive();
+  </script>
+</Page>

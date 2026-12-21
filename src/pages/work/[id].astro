@@ -1,0 +1,8 @@
+---
+import Tale from '../../components/Tale.astro';
+import { stories } from '../../data/stories';
+
+export const getStaticPaths = () => stories.map((s) => ({ params: { id: s.id } }));
+---
+
+<Tale lang="en" id={Astro.params.id} />

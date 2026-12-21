@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { copy } from '../data/copy';
+---
+
+<Page lang="en" title={`${copy.en.notFoundTitle}. Nick Stampoulis`} description={copy.en.notFoundText} hidden>
+  <main class="lost">
+    <h1>{copy.en.notFoundTitle}</h1>
+    <p>{copy.en.notFoundText}</p>
+    <a class="primary" href="/">{copy.en.notFoundLink}</a>
+    <p lang="el">{copy.el.notFoundText} <a href="/el/">{copy.el.notFoundLink}</a></p>
+  </main>
+</Page>

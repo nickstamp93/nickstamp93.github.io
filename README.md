@@ -1,15 +1,18 @@
 # nickstamp93.github.io
 
-Portfolio-first GitHub Pages site.
+My personal site: a spider's web of the apps I make. Live at <https://nickstamp93.github.io/>.
 
-## Customize
+- `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, and `night.ts` is the sixty-second game.
+- `src/data/` has all the words and projects, in English and Greek.
+- `worker/` is a small Cloudflare Worker for the web visitors share and the live figures. The site works without it.
 
-- Edit all dynamic values in `site.config.js`
-- Set visibility with `flags.projects`, `flags.stack`, `flags.timeline`, `flags.resumeButton`
-- Update `links.email`, `links.resume`, `links.github`, `links.linkedin`
-- Replace placeholder project links/content
-- Leave `stack: []` to auto-build tech stack from project tags
+```bash
+npm install
+npm run dev        # http://localhost:4391
+npm run typecheck
+npm run deploy     # builds and publishes to the gh-pages branch
+```
 
-## Run locally
+To run the Worker locally: `npx wrangler dev --port 8791 --var SITE:http://localhost:4391` inside `worker/`.
 
-Open `index.html` directly or serve with any static server.
+`public/app-ads.txt` has to stay at the root of the site. Ad networks read it to verify the apps.
