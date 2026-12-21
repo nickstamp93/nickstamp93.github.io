@@ -49,7 +49,7 @@ async function refresh(env: Env) {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url), at = `${request.method} ${pathname}`;
     try {
       if (request.method === 'OPTIONS') {
@@ -59,6 +59,11 @@ export default {
         const { results } = await env.DB.prepare('SELECT name, value, at FROM live').all<{ name: keyof typeof STALE; value: string; at: number }>();
         const live: Record<string, unknown> = { fuel: null, kino: null };
         for (const r of results) if (Date.now() - r.at < STALE[r.name]) live[r.name] = JSON.parse(r.value);
+        // The timer normally keeps these fresh. If it has slipped, catch up behind this answer.
+        const newest = Math.max(0, ...results.map((r) => r.at));
+        if (Date.now() - newest > 12 * 60_000 && (await env.WRITES.limit({ key: 'refresh' })).success) {
+          if (results.length) ctx.waitUntil(refresh(env)); else { await refresh(env); }
+        }
         return reply(env, live, 200, 'public, max-age=120');
       }
       if (at === 'GET /threads') {

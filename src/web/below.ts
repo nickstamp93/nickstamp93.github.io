@@ -111,7 +111,7 @@ type Line = [number, number, number, number];
     if (from && to) stroke([from.x, from.y, to.x, to.y], '#ffd9c9', 1.6);
   };
   const tell = (offline = false) => {
-    const total = count ? `${count.toLocaleString(document.documentElement.lang)} ${note.dataset.count}` : '';
+    const total = count ? `${count.toLocaleString(document.documentElement.lang)} ${count === 1 ? note.dataset.one : note.dataset.count}` : '';
     note.textContent = [mine ? note.dataset.done : '', offline ? note.dataset.offline : total && (mine ? `${total}.` : total)].filter(Boolean).join(' ');
     button.hidden = !!mine; canvas.classList.toggle('done', !!mine);
   };
