@@ -150,6 +150,37 @@ export const stories: Story[] = [
     ],
   },
   {
+    id: 'efimereuon', iphone: true,
+    title: { en: 'Which pharmacy is open now?', el: 'Ποιο φαρμακείο εφημερεύει;' },
+    problem: {
+      en: 'It’s late, someone is unwell, and you need a pharmacy or a hospital. That is no time to read through a timetable.',
+      el: 'Είναι αργά, κάποιος δεν είναι καλά και χρειάζεσαι φαρμακείο ή νοσοκομείο. Δεν είναι ώρα να ψάχνεις σε πίνακες.',
+    },
+    built: {
+      en: [
+        'Search near you or pick an area, for today or tomorrow. Each result shows whether it is open now or about to close, with a button to call and one for directions.',
+        'The hours always follow the clock in Greece, wherever your phone thinks it is. Shifts that run into each other are read as one.',
+        'If a list arrives incomplete, the website says so. It never tells you a place doesn’t exist because some data went missing.',
+      ],
+      el: [
+        'Ψάχνεις κοντά σου ή διαλέγεις περιοχή, για σήμερα ή αύριο. Κάθε αποτέλεσμα δείχνει αν είναι ανοιχτό τώρα ή κλείνει σύντομα, με ένα κουμπί για κλήση και ένα για οδηγίες.',
+        'Οι ώρες ακολουθούν πάντα το ρολόι της Ελλάδας, όπου κι αν νομίζει το κινητό σου ότι βρίσκεται. Οι βάρδιες που ενώνονται διαβάζονται σαν μία.',
+        'Αν μια λίστα έρθει ελλιπής, το site το λέει. Δεν σου λέει ποτέ ότι κάτι δεν υπάρχει επειδή έλειπαν δεδομένα.',
+      ],
+    },
+    result: {
+      en: 'On the web, Google Play and the App Store, in Greek and English.',
+      el: 'Στο web, στο Google Play και στο App Store, στα ελληνικά και στα αγγλικά.',
+    },
+    shots: [
+      { src: 'efimereuon-1', alt: { en: 'Pharmacies on duty, with their hours', el: 'Φαρμακεία που εφημερεύουν, με τις ώρες τους' } },
+      { src: 'efimereuon-2', alt: { en: 'Pharmacies on the map', el: 'Φαρμακεία στον χάρτη' } },
+      { src: 'efimereuon-3', alt: { en: 'Hospitals and their clinics on duty', el: 'Νοσοκομεία και κλινικές που εφημερεύουν' } },
+      { src: 'efimereuon-4', alt: { en: 'One pharmacy, with call and directions buttons', el: 'Ένα φαρμακείο, με κουμπιά για κλήση και οδηγίες' } },
+      { src: 'efimereuon-5', alt: { en: 'Choosing where and when to search', el: 'Επιλογή περιοχής και ημέρας' } },
+    ],
+  },
+  {
     id: 'roomfold',
     title: { en: 'Will the sofa fit?', el: 'Χωράει ο καναπές;' },
     stat: { en: '2D + 3D', el: '2D + 3D' },
