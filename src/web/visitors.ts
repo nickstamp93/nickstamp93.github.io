@@ -73,7 +73,7 @@ export class Visitors {
 
   step(dt: number, silk: Silk, open: boolean, pointer: Point | null, blocked: (x: number, y: number) => boolean, still: boolean) {
     this.wait -= dt;
-    if (open && this.wait < 0 && this.all.length === 0) { this.invite(silk, blocked, still); this.wait = 7 + Math.random() * 5; }
+    if (open && this.wait < 0 && this.all.length === 0) { this.invite(silk, blocked, still); this.wait = 4 + Math.random() * 3; }
     const prey = this.all.filter((v) => v.hunted && v.state === 'stuck')
       .sort((a, b) => Math.hypot(a.x - this.spider.pos.x, a.y - this.spider.pos.y) - Math.hypot(b.x - this.spider.pos.x, b.y - this.spider.pos.y))[0];
     if (prey) {
