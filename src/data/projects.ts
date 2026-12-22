@@ -231,16 +231,4 @@ export const projects: Project[] = [
     },
     links: [web('roomfold.app')],
   },
-  {
-    id: 'storage-ritual', name: 'Storage Ritual', group: 'tools', bg: '#22404e', at: [257, 0.95], phone: [-0.3, -0.9],
-    blurb: {
-      en: 'A careful Mac utility that shows developers what is eating their disk before it cleans anything.',
-      el: 'Ένα προσεκτικό εργαλείο για Mac που δείχνει στους developers τι τρώει τον δίσκο τους πριν καθαρίσει οτιδήποτε.',
-    },
-    facts: {
-      en: ['Swift, native macOS'],
-      el: ['Swift, εγγενές macOS'],
-    },
-    links: [], status: { en: 'Not public yet', el: 'Δεν έχει κυκλοφορήσει ακόμη' },
-  },
 ];
