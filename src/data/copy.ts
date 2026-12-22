@@ -124,7 +124,7 @@ export const steps: { when: Text; what: Text; where: Text }[] = [
   { when: { en: '2023 to 2026', el: '2023 ως 2026' }, what: { en: 'Android Engineer', el: 'Android Engineer' }, where: { en: 'Kaizen Gaming', el: 'Kaizen Gaming' } },
   { when: { en: '2018 to 2023', el: '2018 ως 2023' }, what: { en: 'Android Developer', el: 'Android Developer' }, where: { en: 'Car.gr', el: 'Car.gr' } },
   { when: { en: '2013 to now', el: '2013 ως σήμερα' }, what: { en: 'My own apps', el: 'Οι δικές μου εφαρμογές' }, where: { en: 'Self-employed. Everything on this web started here.', el: 'Ελεύθερος επαγγελματίας. Όλα όσα βλέπεις στον ιστό ξεκίνησαν από εδώ.' } },
-  { when: { en: '2011 to 2016', el: '2011 ως 2016' }, what: { en: 'Computer Science', el: 'Πληροφορική' }, where: { en: 'Aristotle University, and its basketball team', el: 'Αριστοτέλειο Πανεπιστήμιο, και η ομάδα μπάσκετ του' } },
+  { when: { en: '2011 to 2016', el: '2011 ως 2016' }, what: { en: 'Computer Science', el: 'Πληροφορική' }, where: { en: 'Aristotle University of Thessaloniki, and its basketball team', el: 'Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης, και η ομάδα μπάσκετ του' } },
 ];
 
 export type BugId = 'null' | 'offbyone' | 'race' | 'leak' | 'heisen';
