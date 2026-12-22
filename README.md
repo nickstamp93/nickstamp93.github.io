@@ -4,7 +4,7 @@ My personal site: a spider's web of the apps I make. Live at <https://nickstamp9
 
 - `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, `scene.ts` moves the forest behind the page, and `night.ts` is a sixty-second game that is switched off in `src/data/flags.ts`.
 - `src/data/` has all the words and projects, in English and Greek.
-- `worker/` is a small Cloudflare Worker for the shared web, where visitors leave bugs, and the live figures. The site works without it.
+- `worker/` is a small Cloudflare Worker for the shared web, where visitors leave bugs. The site works without it.
 
 ```bash
 npm install

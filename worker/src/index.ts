@@ -1,9 +1,7 @@
-/** Keeps the web that visitors share, and the latest KINO draw from one of my own products. */
+/** Keeps the web that visitors share. */
 
 const SHOWN = 60;
 const KINDS = ['null', 'offbyone', 'race', 'leak', 'heisen'];
-/** A figure older than this is hidden rather than shown as today's. */
-const STALE = { kino: 12 * 3600_000 };
 
 interface Bug { key: string; kind: string; x: number; y: number }
 
@@ -20,48 +18,12 @@ function reply(env: Env, body: unknown, status = 200, cache = 'no-store') {
   });
 }
 
-async function page(url: string) {
-  const r = await fetch(url, { headers: { 'user-agent': 'arachne-live-figures' }, signal: AbortSignal.timeout(12_000) });
-  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
-  return r.text();
-}
-
-const readers = {
-  async kino() {
-    const m = /ΚΙΝΟ - Draw #(\d{7})/.exec(await page('https://www.luckyplay.gr/el'));
-    if (!m) throw new Error('no KINO draw on the page');
-    return { draw: Number(m[1]) };
-  },
-};
-
-async function refresh(env: Env) {
-  await Promise.all(Object.entries(readers).map(async ([name, read]) => {
-    try {
-      const value = JSON.stringify(await read());
-      await env.DB.prepare('INSERT INTO live (name, value, at) VALUES (?1, ?2, ?3) ON CONFLICT (name) DO UPDATE SET value = ?2, at = ?3').bind(name, value, Date.now()).run();
-    } catch (error) {
-      console.error(JSON.stringify({ event: 'refresh_failed', name, error: String(error) }));
-    }
-  }));
-}
-
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url), at = `${request.method} ${pathname}`;
     try {
       if (request.method === 'OPTIONS') {
         return new Response(null, { status: 204, headers: { 'access-control-allow-origin': env.SITE, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
-      }
-      if (at === 'GET /live') {
-        const { results } = await env.DB.prepare('SELECT name, value, at FROM live').all<{ name: keyof typeof STALE; value: string; at: number }>();
-        const live: Record<string, unknown> = { kino: null };
-        for (const r of results) if (Date.now() - r.at < STALE[r.name]) live[r.name] = JSON.parse(r.value);
-        // The timer normally keeps these fresh. If it has slipped, catch up behind this answer.
-        const newest = Math.max(0, ...results.map((r) => r.at));
-        if (Date.now() - newest > 12 * 60_000 && (await env.WRITES.limit({ key: 'refresh' })).success) {
-          if (results.length) ctx.waitUntil(refresh(env)); else { await refresh(env); }
-        }
-        return reply(env, live, 200, 'public, max-age=120');
       }
       if (at === 'GET /bugs') {
         // Rows are never skipped or removed, so the newest id is also how many there are. `after` keeps the regular check to a row or two.
@@ -92,5 +54,4 @@ export default {
       return reply(env, { error: 'something snapped' }, 500);
     }
   },
-  async scheduled(_event, env): Promise<void> { await refresh(env); },
 } satisfies ExportedHandler<Env>;

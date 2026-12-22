@@ -6,7 +6,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": { "SITE": "https://nickstamp93.github.io" },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": [] },
   "d1_databases": [{ "binding": "DB", "database_name": "arachne", "database_id": "62290b81-93ac-4b0d-90de-85eaed2d9332" }],
   "ratelimits": [{ "name": "WRITES", "namespace_id": "930416", "simple": { "limit": 5, "period": 60 } }],
   "observability": { "enabled": true, "head_sampling_rate": 0.2, "traces": { "enabled": true, "head_sampling_rate": 0.05 } }

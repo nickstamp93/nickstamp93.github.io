@@ -26,7 +26,6 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
         <p>{p.name}</p>
         <h1>{s.title[lang]}</h1>
         {s.stat && <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel?.[lang]}</p>}
-        {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{t.liveKino}</span></p>}
       </div>
     </header>
 
@@ -51,8 +50,4 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
       <span>{t.story.next}</span><b>{next.title[lang]}</b>
     </a>
   </main>
-  <script>
-    import { showLive } from '../web/live';
-    void showLive();
-  </script>
 </Page>

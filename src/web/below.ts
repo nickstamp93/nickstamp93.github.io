@@ -4,7 +4,6 @@ import { flags } from '../data/flags';
 import { drawBug } from './bugs';
 import { caught, allCaught, onCatch } from './collection';
 import './guests';
-import { showLive } from './live';
 import { calm, clamp, fit, player, yarn } from './player';
 import type { Footing } from './silk';
 import { sound } from './sound';
@@ -98,4 +97,3 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
   place(); onCatch(paint);
 }
 
-void showLive();

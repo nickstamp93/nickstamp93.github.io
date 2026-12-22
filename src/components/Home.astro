@@ -107,7 +107,6 @@ const person = {
               <h3><a href={path(lang, `work/${s.id}/`)}>{s.title[lang]}</a></h3>
               <p>{s.problem[lang]}</p>
               {s.stat && <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel?.[lang]}</p>}
-              {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{t.liveKino}</span></p>}
               <p class="stores" set:html={badges(p, lang)} />
               <a class="go" href={path(lang, `work/${s.id}/`)}>{t.readStory}<span class="sr">: {p.name}</span></a>
             </div>

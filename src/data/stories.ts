@@ -5,8 +5,6 @@ export interface Story {
   title: Text;
   stat?: Text;
   statLabel?: Text;
-  /** Filled with a live figure when one is available. */
-  live?: 'kino';
   problem: Text;
   built: Text<string[]>;
   result: Text;
@@ -88,7 +86,6 @@ export const stories: Story[] = [
     title: { en: 'A draw every five minutes', el: 'Μία κλήρωση κάθε πέντε λεπτά' },
     stat: { en: '100K+', el: '100K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
-    live: 'kino',
     problem: {
       en: 'Kino never stops for long. People open the app to check one thing, often, so the answer has to be correct and readable at a glance.',
       el: 'Το ΚΙΝΟ δεν σταματά για πολύ. Ανοίγεις την εφαρμογή για να δεις ένα πράγμα, συχνά, οπότε η απάντηση πρέπει να είναι σωστή και να διαβάζεται με μια ματιά.',
