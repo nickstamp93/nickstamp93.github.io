@@ -76,7 +76,7 @@ export const projects: Project[] = [
     links: [play('com.nickstamp.greektvlite')],
   },
   {
-    id: 'greek-tv-guide', name: 'Greek TV Guide', group: 'tv', bg: '#dfe9f2', at: [-4, 0.55], phone: [0.5, 0.12],
+    id: 'greek-tv-guide', name: 'Greek TV Guide', group: 'tv', bg: '#1a77d6', at: [-4, 0.55], phone: [0.5, 0.12],
     blurb: {
       en: 'What is on tonight across the Greek channels, for iPhone and iPad.',
       el: 'Τι παίζει απόψε στα ελληνικά κανάλια, για iPhone και iPad.',
@@ -88,7 +88,7 @@ export const projects: Project[] = [
     links: [ios('6743926010')],
   },
   {
-    id: 'greektv-live', name: 'greektv.live', group: 'tv', bg: '#8cc4f2', at: [-36, 0.95], phone: [0.88, -0.56],
+    id: 'greektv-live', name: 'greektv.live', group: 'tv', bg: '#1a77d6', at: [-36, 0.95], phone: [0.88, -0.56],
     blurb: {
       en: 'Greek television live in the browser, with the full TV guide and a place to keep your favourite channels.',
       el: 'Ελληνική τηλεόραση ζωντανά στον browser, με πλήρες πρόγραμμα και τα αγαπημένα σου κανάλια μαζεμένα.',
@@ -100,7 +100,7 @@ export const projects: Project[] = [
     links: [{ store: 'web', label: 'greektv.live', href: 'https://www.greektv.live/tv' }],
   },
   {
-    id: 'tvwatch', name: 'TvWatch', group: 'tv', bg: '#f3ecfb', at: [-17, 0.93], phone: [0.9, -0.09],
+    id: 'tvwatch', name: 'TvWatch', group: 'tv', bg: '#9b5fd0', at: [-17, 0.93], phone: [0.9, -0.09],
     blurb: {
       en: 'Free live channels from around the world, organised by country.',
       el: 'Δωρεάν ζωντανά κανάλια από όλο τον κόσμο, ανά χώρα.',
