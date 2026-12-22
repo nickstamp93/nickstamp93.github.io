@@ -173,12 +173,15 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 .strand .facts { color: var(--dim); font-size: 15.5px; margin-top: 3px; }
 .strand .stores { flex-direction: column; align-items: stretch; }
 
-/* ---------- seven silks ---------- */
-.silks li { position: relative; display: grid; grid-template-columns: 1fr 1.1fr 1.7fr; gap: 6px 40px; align-items: center; min-height: 104px; cursor: pointer; }
+/* ---------- what I build with, one thread each ---------- */
+.silks li { position: relative; display: grid; grid-template-columns: 1fr 1.35fr 1.35fr; gap: 6px 40px; align-items: center; min-height: 114px; padding: 20px 0; cursor: pointer; }
 .silks canvas { position: absolute; left: calc(var(--pad) * -1); bottom: -40px; width: calc(100% + var(--pad) * 2); height: 80px; pointer-events: none; }
-.silks li > div { grid-column: 2 / 4; display: grid; grid-template-columns: subgrid; align-items: center; }
 .silks h3 { font-size: clamp(23px, 2.2vw, 32px); line-height: 1.12; font-weight: 650; }
-.silk-name { color: var(--dim); }
+.silks li > p { color: #f1f4ec; text-wrap: balance; }
+.silks .seen { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.seen a { display: flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ink); text-decoration-color: rgb(255 255 255 / 0.28); text-underline-offset: 4px; }
+.seen a:hover { text-decoration-color: currentColor; }
+.seen img { border-radius: 8px; }
 
 /* ---------- how the thread got here ---------- */
 .path ol { margin-top: clamp(36px, 6vh, 66px); }
@@ -332,6 +335,14 @@ footer nav svg { width: 18px; height: 18px; }
 
 @media (hover: none) { .nudge .mouse { display: none; } .nudge .thumb { display: inline; } }
 
+/* A tablet held upright: the words go under the moon, as on a phone. main.ts has the same line. */
+@media (min-width: 760px) and (max-width: 1099px) and (max-aspect-ratio: 7/8) {
+  .hero, .hero:has(.long) { width: 100%; padding: 0 var(--pad) 64px; justify-content: flex-end; gap: 20px; }
+  h1 { font-size: 9.4vw; }
+  h1.long { font-size: 7.6vw; }
+  .hero p { max-width: 30em; font-size: 20px; }
+}
+
 @media (max-width: 759px) {
   .plate { --w: 125svh; height: 156.25svh; opacity: 0.72; transform: translate3d(calc(var(--moon-x) - var(--w) * 0.507), calc(var(--plate-y) - 69.8svh), 0); }
   .boughs { left: -30vw; width: 160vw; }
@@ -367,7 +378,7 @@ footer nav svg { width: 18px; height: 18px; }
   .tale, .tale:nth-of-type(even) { grid-template-columns: 1fr; gap: 22px; }
   .tale:nth-of-type(even) .tale-art { order: 0; }
   .tale-art .device { width: 44%; }
-  .silks li, .silks li > div { grid-template-columns: 1fr; grid-column: auto; gap: 3px; }
+  .silks li { grid-template-columns: 1fr; gap: 3px; }
   .silks li { padding: 40px 0 30px; }
   .silks li:first-child { padding-top: 0; }
   .path li { grid-template-columns: 1fr; }

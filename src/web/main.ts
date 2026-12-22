@@ -39,6 +39,9 @@ interface Drop {
 interface Tether { el: HTMLElement; node: number; rest: number; life: number; snapped: boolean; x: number; y: number }
 
 let w = 0, h = 0, dpr = 1, compact = false;
+/** The opening words sit under the moon instead of beside it: phones, and tablets held upright. The stylesheet has the same line. */
+let low = false;
+const upright = matchMedia('(max-width: 1099px) and (max-aspect-ratio: 7/8)');
 let silk: Silk, spider: Spider, visitors: Visitors;
 let drops: Drop[] = [];
 let tethers: Tether[] = [];
@@ -77,7 +80,7 @@ const names = groups.map((g) => ({ ...g, el: stage.querySelector<HTMLElement>(`[
 function layout() {
   const nw = stage.clientWidth, nh = stage.clientHeight;
   if (!nw || !nh || (nw === w && Math.abs(nh - h) < 2)) return;
-  w = nw; h = nh; compact = w < 760; dpr = Math.min(2, devicePixelRatio || 1);
+  w = nw; h = nh; compact = w < 760; low = compact || upright.matches; dpr = Math.min(2, devicePixelRatio || 1);
   canvas.width = w * dpr; canvas.height = h * dpr;
 
   silk = new Silk(Math.min(w * 0.42, h * 0.56), Math.min(h * 0.385, w * (compact ? 0.8 : 0.66)), compact ? 20 : 26);
@@ -117,9 +120,9 @@ function layout() {
   aim(true);
   const used = new Set<number>();
   // On a wide screen, only the word that ends each line is tied, wherever the lines happen to break.
-  const words = [...hero.querySelectorAll<HTMLElement>(compact ? '[data-tether-small]' : '[data-tether]')];
+  const words = [...hero.querySelectorAll<HTMLElement>(low ? '[data-tether-small]' : '[data-tether]')];
   const line = (el: HTMLElement) => Math.round(el.getBoundingClientRect().bottom / 20);
-  const ends = compact ? words : words.filter((el, i) => !words[i + 1] || line(words[i + 1]) !== line(el));
+  const ends = low ? words : words.filter((el, i) => !words[i + 1] || line(words[i + 1]) !== line(el));
   tethers = ends.map((el) => {
     const p = tie(el);
     let node = 0, best = Infinity;
@@ -135,14 +138,14 @@ function layout() {
 /** Where a thread is tied to the headline, in web coordinates. */
 function tie(el: HTMLElement): Point {
   const b = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
-  return compact
+  return low
     ? toWorld(r.left + r.width * 0.5 - b.left, r.top + r.height * Number(el.dataset.tetherSmall) - b.top)
     : toWorld(r.right - b.left + 4, r.top + r.height * 0.56 - b.top);
 }
 
 function aim(jump = false) {
   const t = ramp(scroll, 0.03, 0.56);
-  const from = compact ? { x: 0.5 * w, y: 0.31 * h, s: 0.8 } : { x: 0.735 * w, y: 0.5 * h, s: 0.94 };
+  const from = low ? { x: 0.5 * w, y: 0.31 * h, s: 0.8 } : { x: 0.735 * w, y: 0.5 * h, s: 0.94 };
   const to = compact ? { x: 0.5 * w, y: 0.555 * h, s: 1 } : { x: 0.5 * w, y: 0.535 * h, s: 1 };
   const open = card.dataset.open === 'true';
   const nx = open && !compact ? -Math.min(190, w * 0.13) : 0, // On a phone the card covers the lower half, so bring the open drop up above it.
@@ -174,7 +177,7 @@ function readScroll() {
 function blocked(x: number, y: number) {
   const sx = cam.x + x * cam.s, sy = cam.y + y * cam.s;
   if (sx < 30 || sx > w - 30 || sy < 80 || sy > h - 70) return true;
-  if (scroll < 0.25 && (compact ? sy > h * 0.55 : sx < w * 0.46)) return true;
+  if (scroll < 0.25 && (low ? sy > h * 0.55 : sx < w * 0.46)) return true;
   if (Math.hypot(x, y) < 80) return true;
   return drops.some((d) => d.grown > 0.1 && Math.hypot(silk.rx[d.node] - x, silk.ry[d.node] - y) < d.r + 34);
 }

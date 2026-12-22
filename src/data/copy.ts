@@ -17,8 +17,8 @@ const en = {
   webHelp: ['Open a drop to see what is inside, or ', 'read them as a list', '.'],
   close: 'Close', sameThread: 'On the same thread', readStory: 'Read the story',
   storiesTitle: 'Six worth a closer look', moreTitle: 'And eleven more on the web',
-  silksTitle: 'A spider makes seven kinds of silk',
-  silksIntro: 'Each one does a different job, and no web holds with only one of them. Here are mine. They’re under tension, so pluck them.',
+  silksTitle: 'What I build with',
+  silksIntro: 'Seven threads hold my work together. Pluck one, or open an app to see it holding.', seenIn: 'See it in',
   pathTitle: 'How the thread got here',
   bugsTitle: 'Every web catches bugs',
   bugsIntro: 'Five kinds get into my code, and they get into this site too. When one lands on the web at the top of the page, click it and she’ll deal with it. Catch all five and something happens to her.' + (flags.nightShift ? ' Or take the night shift and catch them by the dozen.' : ''),
@@ -62,8 +62,8 @@ const el: typeof en = {
   webHelp: ['Άνοιξε μια σταγόνα για να δεις τι έχει μέσα, ή ', 'διάβασέ τα σε λίστα', '.'],
   close: 'Κλείσιμο', sameThread: 'Στην ίδια κλωστή', readStory: 'Διάβασε την ιστορία',
   storiesTitle: 'Έξι που αξίζουν μια πιο κοντινή ματιά', moreTitle: 'Και άλλα έντεκα στον ιστό',
-  silksTitle: 'Η αράχνη φτιάχνει επτά είδη μεταξιού',
-  silksIntro: 'Το καθένα κάνει άλλη δουλειά, και κανένας ιστός δεν κρατά μόνο με ένα. Αυτά είναι τα δικά μου. Είναι τεντωμένα, οπότε παίξε τα.',
+  silksTitle: 'Με τι δουλεύω',
+  silksIntro: 'Επτά κλωστές κρατούν τη δουλειά μου. Τράβα μία, ή άνοιξε μια εφαρμογή για να δεις τι κρατάει.', seenIn: 'Θα το δεις στα',
   pathTitle: 'Πώς έφτασε η κλωστή ως εδώ',
   bugsTitle: 'Κάθε ιστός πιάνει έντομα',
   bugsIntro: 'Πέντε είδη bugs μπαίνουν στον κώδικά μου, και μπαίνουν και σε αυτό το site. Όταν κάποιο κολλήσει στον ιστό στην αρχή της σελίδας, πάτησέ το και θα το αναλάβει εκείνη. Πιάσε και τα πέντε και κάτι θα της συμβεί.' + (flags.nightShift ? ' Ή πιάσε νυχτερινή βάρδια και μάζεψέ τα με τη ντουζίνα.' : ''),
@@ -98,22 +98,23 @@ const el: typeof en = {
 
 export const copy: Record<Lang, typeof en> = { en, el };
 
+/** How each thread is drawn: a spider's seven silks, though the page only names the skills. */
 export type SilkKind = 'drag' | 'spiral' | 'scaffold' | 'anchor' | 'glue' | 'wrap' | 'egg';
-export const silks: { kind: SilkKind; silk: Text; skill: Text; text: Text }[] = [
-  { kind: 'drag', silk: { en: 'The dragline', el: 'Το νήμα ασφαλείας' }, skill: { en: 'Kotlin and Android', el: 'Kotlin και Android' },
-    text: { en: 'The line she never lets go of. Android since 2013, Kotlin every day.', el: 'Αυτό που δεν αφήνει ποτέ. Android από το 2013, Kotlin κάθε μέρα.' } },
-  { kind: 'spiral', silk: { en: 'The spiral', el: 'Η σπείρα' }, skill: { en: 'Jetpack Compose', el: 'Jetpack Compose' },
-    text: { en: 'Stretchy, and the part you actually touch. Interfaces and design systems.', el: 'Ελαστική, και το μόνο μέρος που αγγίζεις. Περιβάλλοντα και design systems.' } },
-  { kind: 'scaffold', silk: { en: 'The scaffold', el: 'Η σκαλωσιά' }, skill: { en: 'Architecture', el: 'Αρχιτεκτονική' },
-    text: { en: 'Laid first, so the rest has something to stand on. Modules, MVI, and tests that guard the edges.', el: 'Μπαίνει πρώτη, για να πατήσουν τα υπόλοιπα. Modules, MVI, και tests που φυλάνε τα όρια.' } },
-  { kind: 'anchor', silk: { en: 'The anchor', el: 'Η άγκυρα' }, skill: { en: 'Kotlin Multiplatform', el: 'Kotlin Multiplatform' },
-    text: { en: 'Sticks to any surface. One codebase on Android and iOS.', el: 'Κολλά σε κάθε επιφάνεια. Ένας κώδικας σε Android και iOS.' } },
-  { kind: 'glue', silk: { en: 'The glue', el: 'Η κόλλα' }, skill: { en: 'Backends at the edge', el: 'Backend στο edge' },
-    text: { en: 'Small drops that hold everything together. TypeScript on Cloudflare Workers.', el: 'Μικρές σταγόνες που τα κρατούν όλα μαζί. TypeScript σε Cloudflare Workers.' } },
-  { kind: 'wrap', silk: { en: 'The wrapping', el: 'Το τύλιγμα' }, skill: { en: 'Shipping', el: 'Κυκλοφορία' },
-    text: { en: 'Gets the catch home in one piece. Store releases, CI, remote configuration and push.', el: 'Φέρνει το θήραμα σπίτι ολόκληρο. Εκδόσεις στα stores, CI, απομακρυσμένες ρυθμίσεις και push.' } },
-  { kind: 'egg', silk: { en: 'The egg case', el: 'Το κουκούλι' }, skill: { en: 'Web and experiments', el: 'Web και πειράματα' },
-    text: { en: 'Where new things hatch. React, Next.js, and 3D in the browser.', el: 'Εκεί που εκκολάπτονται τα καινούρια. React, Next.js και 3D στον browser.' } },
+export const silks: { kind: SilkKind; skill: Text; text: Text; apps: string[] }[] = [
+  { kind: 'drag', skill: { en: 'Kotlin and Android', el: 'Kotlin και Android' }, apps: ['tv-mexico', 'greek-tv-radio'],
+    text: { en: 'Android since 2013, Kotlin every day.', el: 'Android από το 2013, Kotlin κάθε μέρα.' } },
+  { kind: 'spiral', skill: { en: 'Jetpack Compose', el: 'Jetpack Compose' }, apps: ['greek-tv-lite', 'greek-tv-guide'],
+    text: { en: 'The screens people touch, and the design systems behind them.', el: 'Οι οθόνες που αγγίζει ο κόσμος, και τα design systems πίσω τους.' } },
+  { kind: 'scaffold', skill: { en: 'Architecture', el: 'Αρχιτεκτονική' }, apps: ['greek-tv-radio', 'kino'],
+    text: { en: 'Separate modules, MVI, and tests that keep them separate.', el: 'Ξεχωριστά modules, MVI, και tests που τα κρατούν ξεχωριστά.' } },
+  { kind: 'anchor', skill: { en: 'Kotlin Multiplatform', el: 'Kotlin Multiplatform' }, apps: ['efuel', 'efimereuon'],
+    text: { en: 'One codebase for Android and iPhone.', el: 'Ένας κώδικας για Android και iPhone.' } },
+  { kind: 'glue', skill: { en: 'Backends at the edge', el: 'Backend στο edge' }, apps: ['efimereuon', 'tvwatch'],
+    text: { en: 'Small, fast services in TypeScript on Cloudflare Workers.', el: 'Μικρές, γρήγορες υπηρεσίες σε TypeScript, πάνω σε Cloudflare Workers.' } },
+  { kind: 'wrap', skill: { en: 'Shipping', el: 'Κυκλοφορία' }, apps: ['lucky-play', 'usa-lotteries'],
+    text: { en: 'Store releases, CI, remote settings and push.', el: 'Εκδόσεις στα stores, CI, ρυθμίσεις από μακριά και push.' } },
+  { kind: 'egg', skill: { en: 'Web and 3D', el: 'Web και 3D' }, apps: ['roomfold', 'greektv-live'],
+    text: { en: 'React, Next.js, and 3D in the browser.', el: 'React, Next.js και 3D στον browser.' } },
 ];
 
 export const steps: { when: Text; what: Text; where: Text }[] = [

@@ -11,7 +11,7 @@ import { Spider } from './spider';
 import { drawStrand, Strand } from './strand';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
-/* ---------- seven silks ---------- */
+/* ---------- what I build with, one thread each ---------- */
 
 document.querySelectorAll<HTMLElement>('[data-silk]').forEach((li, i) => {
   const canvas = li.querySelector('canvas')!, s = new Strand(), kind = li.dataset.silk as SilkKind;

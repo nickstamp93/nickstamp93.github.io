@@ -134,15 +134,18 @@ const person = {
       })}
     </section>
 
-    <section id="about" class="day silks" data-veil="0.74">
+    <section id="about" class="day silks" data-veil="0.8">
       <picture><source media="(max-width: 759px)" srcset="/scene/cobweb-s.webp" /><img class="cobweb right" src="/scene/cobweb.webp" alt="" width="2000" height="1125" loading="lazy" /></picture>
       <div class="lead"><h2>{t.silksTitle}</h2><p>{t.silksIntro}</p></div>
       <ol>
         {silks.map((s) => (
           <li data-silk={s.kind}>
             <canvas aria-hidden="true"></canvas>
-            <p class="silk-name">{s.silk[lang]}</p>
-            <div><h3>{s.skill[lang]}</h3><p>{s.text[lang]}</p></div>
+            <h3>{s.skill[lang]}</h3>
+            <p>{s.text[lang]}</p>
+            <p class="seen"><span class="sr">{t.seenIn} </span>{s.apps.map((id) => { const p = find(id); return (
+              <a href={told.has(id) ? path(lang, `work/${id}/`) : p.links[0].href}><img src={`/icons/${id}.webp`} alt="" width="30" height="30" loading="lazy" style={`background:${p.bg}`} />{p.name}</a>
+            ); })}</p>
           </li>
         ))}
       </ol>
