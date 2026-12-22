@@ -96,6 +96,7 @@ function layout() {
   visitors ??= new Visitors(spider, (x, y, f) => {
     if (!calm.matches) silk.strike(x, y, (Math.random() - 0.5) * f, (Math.random() - 0.3) * f, 60);
   }, (n) => sound.pluck(n, 0.6), rip, (id, x, y) => {
+    if (id === 'feature') { say(copy[lang].feature[1], onScreen(x, y), copy[lang].feature[0]); return; }
     add(id, false, onScreen(x, y));
     if (!calm.matches) $('#tally').animate([{ scale: 1 }, { scale: 1.3, background: '#b92a0e', color: '#fff' }, { scale: 1 }], { duration: 900, easing: 'ease-out' });
   });

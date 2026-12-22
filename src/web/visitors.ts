@@ -1,23 +1,28 @@
 /** Bugs that blunder into the front-page web while someone is reading. */
 import { bugs, type BugId } from '../data/copy';
-import { drawBug, drawParcel } from './bugs';
-import { caught } from './collection';
+import { drawBug, drawParcel, type Insect } from './bugs';
+import { caught, kinds } from './collection';
 import type { Hold, Point, Silk } from './silk';
 import type { Spider } from './spider';
 
 interface Visitor {
-  id: BugId; state: 'in' | 'stuck' | 'wrapped' | 'out';
+  id: Insect; state: 'in' | 'stuck' | 'wrapped' | 'out';
   x: number; y: number; from: Point; to: Point; hold: Hold; t: number; turn: number;
   scale: number; alpha: number; dodged: boolean; hunted: boolean; mate: Visitor | null; kick: number;
+  /** Seconds since she came over to look at it. Only the feature gets looked at. */ met: number;
 }
 
 const STAY = 11;
+/** How long she looks a feature over before letting it go. */
+const LOOK = 1.4;
 
 export class Visitors {
   private all: Visitor[] = [];
   private wait = 5;
+  /** The feature comes once a visit at most, so the joke stays a surprise. */
+  private joked = false;
   constructor(private spider: Spider, private strike: (x: number, y: number, force: number) => void, private pluck: (n: number) => void,
-    /** A leak was left too long. */ private burst: (x: number, y: number) => void, /** One was caught here. */ private got: (id: BugId, x: number, y: number) => void) {}
+    /** A leak was left too long. */ private burst: (x: number, y: number) => void, /** One was caught here. */ private got: (id: Insect, x: number, y: number) => void) {}
 
   get hunting() { return this.all.some((v) => v.hunted && v.state === 'stuck'); }
 
@@ -36,11 +41,14 @@ export class Visitors {
     // Lean towards kinds they haven't met, so the set is finishable.
     const fresh = bugs.filter((b) => !caught(b.id));
     const pool = fresh.length && Math.random() < 0.75 ? fresh : bugs;
-    const id = pool[Math.floor(Math.random() * pool.length)].id;
+    // Not before their first catch, or they'd have nothing to tell it apart from.
+    const treat = !this.joked && kinds() > 0 && Math.random() < 0.15;
+    if (treat) this.joked = true;
+    const id: Insect = treat ? 'feature' : pool[Math.floor(Math.random() * pool.length)].id;
     const make = (near?: Point): Visitor => {
       const to = this.spot(silk, blocked, near), a = Math.random() * Math.PI * 2;
       const from = { x: to.x + Math.cos(a) * 700, y: to.y + Math.sin(a) * 520 - 160 };
-      return { id, state: 'in', x: from.x, y: from.y, from, to, hold: silk.hold(to.x, to.y), t: still ? 1 : 0, turn: 0, scale: id === 'leak' ? 0.7 : 1, alpha: 1, dodged: false, hunted: false, mate: null, kick: 0 };
+      return { id, state: 'in', x: from.x, y: from.y, from, to, hold: silk.hold(to.x, to.y), t: still ? 1 : 0, turn: 0, scale: id === 'leak' ? 0.7 : 1, alpha: 1, dodged: false, hunted: false, mate: null, kick: 0, met: 0 };
     };
     const one = make();
     this.all.push(one);
@@ -71,7 +79,11 @@ export class Visitors {
     if (open && this.wait < 0 && this.all.length === 0) { this.invite(silk, blocked, still); this.wait = 7 + Math.random() * 5; }
     const prey = this.all.filter((v) => v.hunted && v.state === 'stuck')
       .sort((a, b) => Math.hypot(a.x - this.spider.pos.x, a.y - this.spider.pos.y) - Math.hypot(b.x - this.spider.pos.x, b.y - this.spider.pos.y))[0];
-    if (prey) this.spider.go(prey.x, prey.y);
+    if (prey) {
+      // She stops short of a feature, so they can see what she is looking at.
+      const ex = this.spider.pos.x - prey.x, ey = this.spider.pos.y - prey.y, gap = prey.id === 'feature' ? (46 * this.spider.size) / (Math.hypot(ex, ey) || 1) : 0;
+      this.spider.go(prey.x + ex * gap, prey.y + ey * gap);
+    }
 
     for (const v of this.all) {
       const px = v.x, py = v.y;
@@ -87,8 +99,13 @@ export class Visitors {
         if (v.id === 'leak') v.scale = 0.7 + Math.min(1, v.t / STAY) * 1.5;
         v.kick -= dt;
         if (v.kick < 0 && !still) { v.kick = 0.5 + Math.random() * 0.9; v.turn += (Math.random() - 0.5) * 0.9; this.strike(v.x, v.y, 70); }
-        if (v === prey && Math.hypot(this.spider.pos.x - v.x, this.spider.pos.y - v.y) < 26) {
-          v.state = 'wrapped'; v.t = 0; this.pluck(7);
+        if (v.met) {
+          v.met += dt;
+          if (v.met > LOOK) this.leave(v);
+        } else if (v === prey && Math.hypot(this.spider.pos.x - v.x, this.spider.pos.y - v.y) < (v.id === 'feature' ? 52 * this.spider.size : 26)) {
+          this.pluck(v.id === 'feature' ? 12 : 7);
+          if (v.id === 'feature') { v.met = 0.001; this.spider.hop = 1; this.got(v.id, v.x, v.y); continue; }
+          v.state = 'wrapped'; v.t = 0;
           if (!v.mate || v.mate.state === 'wrapped') this.got(v.id, v.x, v.y);
         } else if (v.t > STAY && !v.hunted) {
           if (v.id === 'leak') { this.strike(v.x, v.y, 900); this.burst(v.x, v.y); }

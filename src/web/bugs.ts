@@ -1,9 +1,12 @@
 import type { BugId } from '../data/copy';
 
+/** The five kinds, and the odd one that isn't a bug at all. */
+export type Insect = BugId | 'feature';
+
 const TAU = Math.PI * 2;
 
 /** Draws one bug at the origin, facing right, about 26 units long. */
-export function drawBug(ctx: CanvasRenderingContext2D, id: BugId, time: number, fluttering = true) {
+export function drawBug(ctx: CanvasRenderingContext2D, id: Insect, time: number, fluttering = true) {
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const flap = fluttering ? Math.sin(time * 60) * 0.45 : 0.15;
@@ -61,6 +64,15 @@ export function drawBug(ctx: CanvasRenderingContext2D, id: BugId, time: number, 
     g.addColorStop(0, '#e2f7c4'); g.addColorStop(0.5, '#93cc62'); g.addColorStop(1, '#4e8a34');
     oval(-2, 0, 11.5, 9.6, g); oval(9, 0, 4.2, 4.4, '#5f9a41'); eyes(11, 2.4, 2);
     for (let i = 0; i < 3; i++) { const u = (time * 0.8 + i / 3) % 1; oval(-12 - u * 11, (i - 1) * 4, 2.2 * (1 - u), 2.2 * (1 - u), 'rgba(170,226,120,.8)'); }
+  } else if (id === 'feature') {
+    // A firefly, lit from behind. Nothing else on the web glows.
+    const beat = 0.75 + Math.sin(time * 3) * 0.25, glow = ctx.createRadialGradient(-9, 0, 1, -9, 0, 30);
+    glow.addColorStop(0, `rgba(255,226,120,${0.85 * beat})`); glow.addColorStop(0.35, `rgba(255,200,80,${0.3 * beat})`); glow.addColorStop(1, 'rgba(255,200,80,0)');
+    oval(-9, 0, 30, 30, glow);
+    legs('#c9a56a', 9);
+    oval(-8, 0, 7.5, 5, '#ffe27a'); oval(1, 0, 6.5, 4.8, '#5a3a22');
+    wing(3, 17, 4.6, 'rgba(255,240,200,.45)', 0.7);
+    oval(7.5, 0, 4, 4, '#e8743b'); eyes(9.6, 2.3, 2);
   } else {
     wing(2, 18, 8.5, 'rgba(206,184,255,.5)', 0.95);
     wing(-3, 13, 6.5, 'rgba(176,150,246,.5)', 0.3);
