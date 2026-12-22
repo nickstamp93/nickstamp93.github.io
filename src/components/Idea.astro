@@ -1,0 +1,72 @@
+---
+import { projects, type Lang } from '../data/projects';
+import { stories } from '../data/stories';
+import { email, path } from '../data/copy';
+import { ideaCopy, lines, parts, proof, stages, who } from '../data/idea';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ideaCopy[lang];
+const near = proof.map((x) => ({ ...x, project: projects.find((p) => p.id === x.id)!, story: stories.find((s) => s.id === x.id)! }));
+---
+
+<section id="idea" class="idea">
+  <div class="lead"><h2>{t.title}</h2><p>{t.intro}</p></div>
+  <div class="idea-body">
+    <form id="idea-form" autocomplete="off">
+      <div class="say">
+        <label for="idea-say">{t.say}</label>
+        <input id="idea-say" type="text" maxlength="160" aria-describedby="idea-hint" />
+        <p id="idea-hint">{t.sayHint}</p>
+      </div>
+      <fieldset>
+        <legend>{t.who}</legend>
+        <div class="chips">{who.map((w) => <label><input type="radio" name="who" value={w.id} /><span>{w.label[lang]}</span></label>)}</div>
+      </fieldset>
+      {(['where', 'needs'] as const).map((ask) => (
+        <fieldset>
+          <legend>{t[ask]} <small>{t.many}</small></legend>
+          <div class="chips">{parts.filter((p) => p.ask === ask).map((p) => <label><input type="checkbox" name={ask} value={p.id} /><span>{p.label[lang]}</span></label>)}</div>
+        </fieldset>
+      ))}
+      <fieldset>
+        <legend>{t.stage}</legend>
+        <div class="chips">{stages.map((s) => <label><input type="radio" name="stage" value={s.id} /><span>{s.label[lang]}</span></label>)}</div>
+      </fieldset>
+    </form>
+    <div class="idea-web">
+      <canvas id="idea-web" aria-hidden="true"></canvas>
+      <p id="idea-count" role="status">{t.empty}</p>
+    </div>
+  </div>
+
+  <div id="idea-result" class="idea-result" hidden>
+    <div class="idea-plan">
+      <section><h3>{t.made}</h3><ul>{parts.map((p) => <li data-part={p.id} hidden><b>{p.tag[lang]}</b> {p.means[lang]}</li>)}</ul></section>
+      <section><h3>{t.first}</h3><ul id="idea-first">{Object.entries(lines).map(([id, line]) => <li data-line={id} hidden>{line[lang]}</li>)}</ul></section>
+      <section id="idea-wait"><h3>{t.later}</h3><ul id="idea-later"></ul></section>
+    </div>
+    <div class="idea-end">
+      <div id="idea-near">
+        <h3>{t.close}</h3>
+        <ul>
+          {near.map(({ id, project, story }) => (
+            <li data-near={id} hidden>
+              <img src={`/icons/${id}.webp`} alt="" width="52" height="52" loading="lazy" style={`background:${project.bg}`} />
+              <div><a href={path(lang, `work/${id}/`)}>{project.name}</a><p>{story.title[lang]}</p><p class="shares">{t.shares} <span></span></p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="idea-send">
+        <h3>{t.ready}</h3>
+        {stages.map((s) => <p data-next={s.id} hidden>{s.next[lang]}</p>)}
+        <p>{t.readyText}</p>
+        <div class="actions">
+          <a class="primary" id="idea-send" href={`mailto:${email}`}>{t.send}</a>
+          <button type="button" class="quiet" id="idea-copy">{t.copy}</button>
+        </div>
+        <p id="idea-copied" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>

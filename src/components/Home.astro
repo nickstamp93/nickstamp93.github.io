@@ -1,10 +1,12 @@
 ---
 import Page from '../layouts/Page.astro';
 import Device from './Device.astro';
+import Idea from './Idea.astro';
 import { flags } from '../data/flags';
 import { groups, projects, type Lang } from '../data/projects';
 import { badges, mark } from '../data/stores';
 import { stories } from '../data/stories';
+import { ideaCopy } from '../data/idea';
 import { bugs, copy, email, path, silks, steps } from '../data/copy';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -49,7 +51,7 @@ const person = {
         <header>
           <a class="name" href="#top">Nick <span>Stampoulis</span></a>
           <nav aria-label={lang === 'el' ? 'Ενότητες' : 'Sections'}>
-            <a href={path(lang, 'work/')}>{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#contact">{t.nav.contact}</a>
+            <a href={path(lang, 'work/')}>{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#idea">{ideaCopy[lang].link}</a><a href="#contact">{t.nav.contact}</a>
           </nav>
           <div class="switches">
             <button type="button" id="sound" aria-pressed="false">{t.sound}</button>
@@ -85,6 +87,7 @@ const person = {
         <p>{t.intro}</p>
         <div class="actions">
           <a class="primary" href="#web">{t.seeProjects}</a>
+          <a href="#idea">{ideaCopy[lang].link}</a>
           <a href={`mailto:${email}`}>{t.emailMe}</a>
         </div>
       </div>
@@ -186,8 +189,8 @@ const person = {
       <p id="all" class="all" hidden>{t.allTitle} <a href={path(lang, 'how-its-spun/')}>{t.allLink}</a></p>
     </section>
 
-    <section id="contact" class="nightfall">
-      <div class="guests">
+    <div class="nightfall">
+      <section class="guests" aria-labelledby="guests-title">
         <canvas id="guests" aria-hidden="true"></canvas>
         <div class="guests-text">
           <h2 id="guests-title">{t.guestsTitle}</h2>
@@ -197,8 +200,9 @@ const person = {
           </div>
           <p id="guests-note" role="status" data-none={t.guestsNone} data-one={t.guestsOne} data-many={t.guestsMany} data-done={t.guestsDone} data-offline={t.guestsOffline}></p>
         </div>
-      </div>
-      <footer>
+      </section>
+      <Idea lang={lang} />
+      <footer id="contact">
         <picture><source media="(max-width: 759px)" srcset="/scene/lake-s.webp" /><img class="lake" src="/scene/lake.webp" alt="" width="1920" height="1080" loading="lazy" /></picture>
         <h2>{t.contactTitle}</h2>
         <a class="big" href={`mailto:${email}`}>{email}</a>
@@ -210,7 +214,7 @@ const person = {
           <a href="https://apps.apple.com/developer/id1805093478"><Fragment set:html={mark('ios')} />App Store</a>
         </nav>
       </footer>
-    </section>
+    </div>
   </main>
 
   <a id="climber" href="#top" aria-label={t.climb} title={t.climb}><canvas aria-hidden="true"></canvas></a>
@@ -242,5 +246,6 @@ const person = {
   <script>
     import '../web/main';
     import '../web/below';
+    import '../web/idea';
   </script>
 </Page>
