@@ -178,10 +178,12 @@ const person = {
       <div class="guests">
         <canvas id="guests" aria-hidden="true"></canvas>
         <div class="guests-text">
-          <h2>{t.guestsTitle}</h2>
+          <h2 id="guests-title">{t.guestsTitle}</h2>
           <p>{t.guestsIntro}</p>
-          <button type="button" class="quiet" id="leave">{t.guestsButton}</button>
-          <p id="guests-note" role="status" data-done={t.guestsDone} data-one={t.guestsOne} data-count={t.guestsCount} data-offline={t.guestsOffline}></p>
+          <div class="picker" role="group" aria-labelledby="guests-title">
+            {bugs.map((b) => <button type="button" data-leave={b.id}><canvas aria-hidden="true"></canvas>{b.name[lang]}</button>)}
+          </div>
+          <p id="guests-note" role="status" data-none={t.guestsNone} data-one={t.guestsOne} data-many={t.guestsMany} data-done={t.guestsDone} data-offline={t.guestsOffline}></p>
         </div>
       </div>
       <footer>
