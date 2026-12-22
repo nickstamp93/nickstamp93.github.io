@@ -4,6 +4,7 @@ import { stories } from '../data/stories';
 import { badges } from '../data/stores';
 import { allCaught, kinds, lang, onCatch, read, write } from './collection';
 import { beadSprite, lens } from './dew';
+import { handoff, hangAt, SMALL, travels } from './handoff';
 import { moon } from './scene';
 import { seeded, Silk, TURNS, type Point } from './silk';
 import { sound } from './sound';
@@ -58,6 +59,9 @@ let lit: GroupId | null = null, litAmount = 0, litDrawn: GroupId | null = null;
 let hovered: Drop | null = null;
 let selected: Drop | null = null, opener: HTMLElement | null = null;
 let homeAt = Infinity;
+/** Leaving for the hanging thread, or coming back from it. `rim` and `tied` are the two ends of that walk. */
+let route: 'out' | 'home' | null = null, fullSize = 1;
+let rim: Point = { x: 0, y: 0 }, tied: Point = { x: 0, y: 0 };
 
 const built = () => clock >= DONE;
 const toWorld = (sx: number, sy: number): Point => ({ x: (sx - cam.x) / cam.s, y: (sy - cam.y) / cam.s });
@@ -85,7 +89,9 @@ function layout() {
 
   silk = new Silk(Math.min(w * 0.42, h * 0.56), Math.min(h * 0.385, w * (compact ? 0.8 : 0.66)), compact ? 20 : 26);
   if (spider) spider.moveTo(silk, { x: 0, y: 0 }); else spider = new Spider(silk, { x: 0, y: 0 });
-  spider.size = compact ? 0.86 : clamp(h / 720, 1, 1.35);
+  spider.size = fullSize = compact ? 0.86 : clamp(h / 720, 1, 1.35);
+  route = null;
+  tieThread();
   spider.plant();
   visitors ??= new Visitors(spider, (x, y, f) => {
     if (!calm.matches) silk.strike(x, y, (Math.random() - 0.5) * f, (Math.random() - 0.3) * f, 60);
@@ -133,6 +139,17 @@ function layout() {
     used.add(node);
     return { el, node, rest: best, life: 0, snapped: scroll > 0.1, x: p.x, y: p.y };
   });
+}
+
+/** Finds where the web's right-hand mooring crosses the line she hangs on. */
+function tieThread() {
+  const line = $('#climber').offsetLeft + 32, x = line - w * 0.5;
+  const { knot, far } = silk.corners.reduce((a, b) => (b.knot.x > a.knot.x ? b : a));
+  if (knot.x < x) {
+    const t = Math.min(1, (x - knot.x) / (far.x - knot.x));
+    rim = knot; tied = { x, y: knot.y + (far.y - knot.y) * t };
+  } else { tied = { x, y: (knot.y * x) / knot.x }; rim = tied; }
+  handoff.knot = { x: line, y: tied.y + h * 0.535 };
 }
 
 /** Where a thread is tied to the headline, in web coordinates. */
@@ -197,12 +214,13 @@ function touch(d: Drop) {
 }
 
 function summon(x: number, y: number, stay = 3200) {
+  route = null;
   spider.go(x, y);
   homeAt = time + stay / 1000 + Math.hypot(x - spider.pos.x, y - spider.pos.y) / 500;
 }
 
 function select(d: Drop) {
-  selected = null; touch(d);
+  selected = null; route = null; touch(d);
   selected = d; opener = d.button;
   const x = silk.rx[d.node], y = silk.ry[d.node], len = Math.hypot(x, y) || 1;
   const gap = d.r + 40 * spider.size;
@@ -282,7 +300,7 @@ const letGo = (e: PointerEvent) => {
   drag = null;
   const stretch = silk.release();
   if (e.type === 'pointercancel') return;
-  const onHer = Math.hypot(p.x - spider.pos.x, p.y - spider.pos.y) < 34 * spider.size;
+  const onHer = !handoff.away && Math.hypot(p.x - spider.pos.x, p.y - spider.pos.y) < 34 * spider.size;
   if (onHer && !pulled) { spider.hop = 1; }
   if (!calm.matches && !pulled) silk.strike(p.x, p.y, (Math.random() - 0.5) * 300, 420, 70);
   sound.pluck(silk.m - 1 - Math.min(silk.m - 1, node % (silk.m + 1)), pulled ? clamp(stretch / 60, 0.4, 1) : 0.7);
@@ -302,6 +320,35 @@ function setYarn(on: boolean) {
 }
 yarnButton.addEventListener('click', () => { setYarn(!spider.yarn); });
 
+/* ---------- off to the thread and back ---------- */
+
+function travel(dt: number) {
+  const top = stage.getBoundingClientRect().top, tiedAt = handoff.knot.y + top;
+  if (handoff.away) {
+    // The knot has come back down to her, so she can step across.
+    if (travels() && tiedAt < hangAt()) return;
+    const from = handoff.giveBack(), at = toWorld(from.x, from.y - top);
+    spider.size = from.size / cam.s; spider.heading = from.heading;
+    spider.moveTo(silk, at);
+    route = 'home';
+  }
+  if (travels() && scroll > 0.97) { route = 'out'; homeAt = Infinity; } else if (route === 'out') route = 'home';
+
+  const out = spider.pos.x > rim.x - 40;
+  if (route === 'out') {
+    const to = out ? tied : rim;
+    spider.go(to.x, to.y);
+    const x = cam.x + spider.pos.x * cam.s, y = cam.y + spider.pos.y * cam.s + top;
+    if (out && spider.resting && tiedAt < hangAt()) handoff.take({ x, y, size: spider.size * cam.s, heading: spider.heading });
+    else if (y < -60 * spider.size) handoff.take(null);
+  } else if (route === 'home') {
+    if (spider.pos.x > rim.x + 40) spider.go(rim.x, rim.y);
+    else { route = null; spider.go(0, 0); }
+  }
+  const size = route === 'out' && out ? SMALL / cam.s : fullSize;
+  spider.size += (size - spider.size) * Math.min(1, dt * 3.5);
+}
+
 /* ---------- each frame ---------- */
 
 function frame(dt: number) {
@@ -317,12 +364,14 @@ function frame(dt: number) {
   if (built()) {
     const hunted = visitors.hunting;
     visitors.step(dt, silk, card.dataset.open !== 'true' && !drag, pointer && time - pointer.at < 6 ? pointer : null, blocked, calm.matches);
+    if (visitors.hunting && route === 'home') route = null;
     if (hunted && !visitors.hunting) homeAt = time + 1.6;
     if (homeAt < time) { homeAt = Infinity; spider.go(0, 0); }
+    travel(dt);
     const near = pointer && time - pointer.at < 2.5 ? Math.hypot(pointer.x - spider.pos.x, pointer.y - spider.pos.y) : Infinity;
     spider.look = near < 340 ? pointer : selected ? { x: silk.px[selected.node], y: silk.py[selected.node] } : null;
     spider.threaten(near < 95 * spider.size && spider.resting && !drag && !calm.matches);
-    spider.walk(dt, Math.PI / 2);
+    if (!handoff.away) spider.walk(dt, Math.PI / 2);
   } else open();
 
   for (const d of drops) {
@@ -336,7 +385,7 @@ function frame(dt: number) {
 
   pullTethers(dt);
   silk.step(dt, time);
-  spider.update(dt);
+  if (!handoff.away) spider.update(dt);
 
   const on = pointer && time - pointer.at < 4;
   light.x += ((on ? pointer!.x : 0) - light.x) * Math.min(1, dt * 7);
@@ -534,7 +583,7 @@ function draw() {
   }
 
   visitors.draw(ctx, time, spider.size, calm.matches);
-  spider.draw(ctx);
+  if (!handoff.away) spider.draw(ctx);
 }
 
 /* ---------- running ---------- */

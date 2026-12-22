@@ -4,6 +4,7 @@ import { flags } from '../data/flags';
 import { drawBug } from './bugs';
 import { caught, allCaught, onCatch } from './collection';
 import './guests';
+import { handoff, hangAt, SMALL, travels } from './handoff';
 import { calm, clamp, fit, player, yarn } from './player';
 import type { Footing } from './silk';
 import { sound } from './sound';
@@ -84,16 +85,56 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
   addEventListener('resize', wake); addEventListener('yarn', wake);
 }
 {
-  const link = $('#climber'), canvas = link.querySelector('canvas')!, her = new Spider(air, { x: 32, y: 34 });
-  her.size = 0.5; her.heading = Math.PI / 2; her.plant();
-  const paint = () => { const { ctx } = fit(canvas); her.yarn = yarn(); her.green = allCaught(); her.draw(ctx); };
+  const link = $('#climber'), canvas = link.querySelector('canvas')!, her = new Spider(air, { x: 0, y: 0 });
+  let goal = 0, size = SMALL, on = false, last = 0, idle = 0;
+  her.size = SMALL; her.heading = Math.PI / 2;
+  const line = () => link.offsetLeft + 32;
+  const paint = () => {
+    const { w, h, ctx } = fit(canvas), wrap = $('#top'), tied = handoff.knot.y - Math.max(0, scrollY - (wrap.offsetHeight - innerHeight));
+    her.yarn = yarn(); her.green = allCaught();
+    ctx.translate(w / 2 - her.pos.x, h / 2 - her.pos.y); her.draw(ctx);
+    link.style.transform = `translate(${(her.pos.x - line()).toFixed(1)}px, ${(her.pos.y - 35).toFixed(1)}px)`;
+    link.style.setProperty('--thread', travels() ? `${clamp(her.pos.y - tied, 0, innerHeight + 200).toFixed(1)}px` : '100vh');
+  };
+  const tick = (dt: number) => {
+    const gap = goal - her.pos.y, pace = clamp(gap * 7, -1100, 1100);
+    her.pos.y += pace * dt; her.pos.x += (line() - her.pos.x) * Math.min(1, dt * 10);
+    // Head first whichever way she is going, and head down once she stops.
+    const face = gap < -14 ? -Math.PI / 2 : Math.PI / 2, off = face - her.heading;
+    her.heading += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 9);
+    size += (SMALL - size) * Math.min(1, dt * 3.5); her.size = size;
+    her.update(dt); paint();
+    idle = Math.abs(gap) < 0.5 ? idle + dt : 0;
+  };
+  const loop = (now: number) => {
+    if (!on) return;
+    tick(Math.min(0.04, (now - last) / 1000)); last = now;
+    on = idle < 1.2 && !document.hidden && travels() && handoff.away;
+    if (on) requestAnimationFrame(loop);
+  };
+  const wake = () => { idle = 0; if (!on) { on = true; last = performance.now(); requestAnimationFrame(loop); } };
   const place = () => {
     const page = document.documentElement, first = $('#list').offsetTop, room = page.scrollHeight - innerHeight - first;
-    const u = clamp((scrollY - first) / (room || 1));
-    link.classList.toggle('down', scrollY > first - innerHeight * 0.2 && scrollY < page.scrollHeight - innerHeight * 1.45);
-    link.style.setProperty('--drop', `${Math.round(u * (innerHeight - 90))}px`);
+    const u = clamp((scrollY - first) / (room || 1)), roams = travels();
+    goal = Math.round(hangAt() + u * (innerHeight - 56 - hangAt()));
+    // The web is gone and she never made it to the knot: she comes down the thread from above instead.
+    if (roams && !handoff.away && scrollY > first - innerHeight * 0.03) handoff.take(null);
+    const before = scrollY < page.scrollHeight - innerHeight * 1.45;
+    link.classList.toggle('swap', roams && scrollY < first);
+    link.classList.toggle('down', before && (roams ? handoff.away : scrollY > first - innerHeight * 0.2));
+    if (roams) { if (handoff.away) wake(); } else { her.size = size = SMALL; her.heading = Math.PI / 2; her.moveTo(air, { x: line(), y: goal }); paint(); }
   };
-  addEventListener('scroll', place, { passive: true }); addEventListener('resize', () => { place(); paint(); }); addEventListener('yarn', paint);
+  handoff.take = (from) => {
+    handoff.away = true;
+    size = her.size = from?.size ?? SMALL; her.heading = from?.heading ?? Math.PI / 2;
+    her.moveTo(air, from ?? { x: line(), y: -60 });
+    place(); paint();
+  };
+  handoff.giveBack = () => {
+    handoff.away = false; link.classList.add('swap'); link.classList.remove('down');
+    return { ...her.pos, size, heading: her.heading };
+  };
+  addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); addEventListener('yarn', paint);
+  calm.addEventListener('change', place); document.addEventListener('visibilitychange', place);
   place(); onCatch(paint);
 }
-

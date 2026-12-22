@@ -184,7 +184,14 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 .seen img { border-radius: 8px; }
 
 /* ---------- how the thread got here ---------- */
-.path ol { margin-top: clamp(36px, 6vh, 66px); }
+.path-body { display: grid; grid-template-columns: clamp(180px, 19vw, 240px) 1fr; gap: 32px clamp(32px, 5vw, 80px); align-items: start; margin-top: clamp(36px, 6vh, 66px); }
+.me { margin: 0; }
+.me div { position: relative; overflow: hidden; border-radius: 6px; }
+.me img { display: block; width: 100%; height: auto; }
+/* Settles the bright fountain into the night around the portrait, and leaves the face as it is. */
+.me div::after { content: ''; position: absolute; inset: 0; background: radial-gradient(62% 58% at 50% 42%, transparent 48%, rgb(5 9 9 / 0.68)); }
+.me figcaption { margin-top: 12px; color: var(--dim); }
+.me b { display: block; color: var(--ink); font-weight: 650; }
 .path li { display: grid; grid-template-columns: minmax(150px, 1fr) 3.4fr; gap: 6px 40px; padding: 20px 0; border-top: 1px solid var(--line); }
 .path li > span { font-variant-numeric: tabular-nums; color: var(--dim); padding-top: 3px; }
 .path h3 { font-size: 25px; line-height: 1.15; font-weight: 650; }
@@ -235,10 +242,12 @@ footer nav svg { width: 18px; height: 18px; }
 .tale-text .stores { margin: 18px 0 6px; }
 .tale-title .stores { margin-top: 26px; }
 
-#climber { position: fixed; z-index: 3; top: 0; right: max(2px, calc(var(--pad) / 2 - 32px)); width: 64px; height: 70px; opacity: 0; visibility: hidden; transform: translateY(var(--drop, 0)); transition: opacity 0.3s; border-radius: 32px; }
+#climber { position: fixed; z-index: 3; top: 0; right: max(2px, calc(var(--pad) / 2 - 32px)); width: 64px; height: 70px; opacity: 0; visibility: hidden; transition: opacity 0.3s; border-radius: 32px; }
+/* She changes canvas here, so nothing may fade. */
+#climber.swap { transition: none; }
 #climber.down { opacity: 1; visibility: visible; }
-#climber::before { content: ''; position: absolute; bottom: 50px; left: 31.5px; width: 1px; height: 100vh; background: #8b9a92; }
-#climber canvas { width: 64px; height: 70px; }
+#climber::before { content: ''; position: absolute; bottom: 35px; left: 31.5px; width: 1px; height: var(--thread, 100vh); background: #8b9a92; }
+#climber canvas { position: absolute; left: -68px; top: -65px; width: 200px; height: 200px; max-width: none; pointer-events: none; }
 
 #toast { position: fixed; z-index: 4; left: 50%; bottom: 22px; translate: -50% 90px; max-width: calc(100% - 32px); padding: 12px 22px; border-radius: 24px; background: #203030; color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line), 0 12px 34px -10px #000; transition: translate 0.4s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s 0.4s; visibility: hidden; }
 #toast.up { translate: -50% 0; visibility: visible; transition-delay: 0s; }
@@ -421,6 +430,8 @@ footer nav svg { width: 18px; height: 18px; }
   .silks li { padding: 40px 0 30px; }
   .silks li:first-child { padding-top: 0; }
   .path li { grid-template-columns: 1fr; }
+  .path-body { grid-template-columns: 1fr; }
+  .me { width: min(220px, 60vw); }
   #case { grid-template-columns: 1fr; }
   #case li, #case li:nth-child(n + 4) { grid-column: auto; display: grid; grid-template-columns: 96px 1fr; gap: 0 14px; padding: 14px 18px 16px 8px; }
   #case canvas { grid-row: 1 / 4; height: 100%; min-height: 110px; margin: 0; }
