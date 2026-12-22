@@ -1,6 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import { projects, type Lang } from '../data/projects';
+import { badges } from '../data/stores';
 import { stories } from '../data/stories';
 import { copy, path } from '../data/copy';
 
@@ -39,7 +40,7 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
         <div>
           <p>{s.result[lang]}</p>
           <p class="made">{t.story.madeWith} {p.facts[lang][p.facts[lang].length - 1]}.</p>
-          <p class="actions">{p.links.map((l, i) => <a class={i ? 'dark' : 'primary'} href={l.href} target="_blank" rel="noreferrer">{(lang === 'el' && l.el) || l.label}</a>)}</p>
+          <p class="stores" set:html={badges(p, lang)} />
         </div>
       </section>
     </div>

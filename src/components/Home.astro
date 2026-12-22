@@ -2,6 +2,7 @@
 import Page from '../layouts/Page.astro';
 import { flags } from '../data/flags';
 import { groups, projects, type Lang } from '../data/projects';
+import { badges, mark } from '../data/stores';
 import { stories } from '../data/stories';
 import { bugs, copy, email, path, silks, steps } from '../data/copy';
 
@@ -68,7 +69,7 @@ const person = {
           </div>
           <p id="card-blurb"></p>
           <ul id="card-facts"></ul>
-          <div id="card-links"></div>
+          <div id="card-links" class="stores"></div>
           <a id="card-story" href="#list">{t.readStory}</a>
           <div id="card-kin"><p>{t.sameThread}</p><div id="card-kin-list"></div></div>
         </aside>
@@ -106,6 +107,7 @@ const person = {
               <p>{s.problem[lang]}</p>
               <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel[lang]}</p>
               {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{s.live === 'fuel' ? t.liveFuel : t.liveKino}</span></p>}
+              <p class="stores" set:html={badges(p, lang)} />
               <a class="go" href={path(lang, `work/${s.id}/`)}>{t.readStory}<span class="sr">: {p.name}</span></a>
             </div>
           </article>
@@ -123,7 +125,7 @@ const person = {
                 <li>
                   <img src={`/icons/${p.id}.webp`} alt="" width="48" height="48" loading="lazy" style={`background:${p.bg}`} />
                   <div><h4>{p.name}</h4><p>{p.blurb[lang]}</p><p class="facts">{p.facts[lang].join('. ')}.</p></div>
-                  <p class="links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noreferrer">{(lang === 'el' && l.el) || l.label}<span class="sr">: {p.name}</span></a>)}</p>
+                  <p class="stores" set:html={badges(p, lang)} />
                 </li>
               ))}
             </ul>
@@ -194,8 +196,8 @@ const person = {
         <nav aria-label={t.elsewhere}>
           <a href="https://www.linkedin.com/in/nstampoulis/">LinkedIn</a>
           <a href="https://github.com/nickstamp93">GitHub</a>
-          <a href="https://play.google.com/store/apps/dev?id=9079495187558250222">Google Play</a>
-          <a href="https://apps.apple.com/developer/id1805093478">App Store</a>
+          <a href="https://play.google.com/store/apps/dev?id=9079495187558250222"><Fragment set:html={mark('play')} />Google Play</a>
+          <a href="https://apps.apple.com/developer/id1805093478"><Fragment set:html={mark('ios')} />App Store</a>
         </nav>
       </footer>
     </section>

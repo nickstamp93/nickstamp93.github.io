@@ -1,6 +1,7 @@
 import { path } from '../data/copy';
 import { groups, projects, type GroupId, type Project } from '../data/projects';
 import { stories } from '../data/stories';
+import { badges } from '../data/stores';
 import { golden, kinds, lang, onCatch, read, write } from './collection';
 import { beadSprite, lens } from './dew';
 import { moon } from './scene';
@@ -225,9 +226,7 @@ function fill(p: Project) {
   $('#card-group').textContent = groups.find((g) => g.id === p.group)!.name[lang];
   $('#card-blurb').textContent = p.blurb[lang];
   $('#card-facts').replaceChildren(...p.facts[lang].map((f) => Object.assign(document.createElement('li'), { textContent: f })));
-  $('#card-links').replaceChildren(...p.links.map((l) => {
-    return Object.assign(document.createElement('a'), { href: l.href, textContent: (lang === 'el' && l.el) || l.label, target: '_blank', rel: 'noreferrer' });
-  }));
+  $('#card-links').innerHTML = badges(p, lang);
   const story = $<HTMLAnchorElement>('#card-story');
   story.hidden = !stories.some((s) => s.id === p.id);
   story.href = path(lang, `work/${p.id}/`);

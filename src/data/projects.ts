@@ -2,13 +2,17 @@ export type Lang = 'en' | 'el';
 export type Text<T = string> = Record<Lang, T>;
 export type GroupId = 'tv' | 'greece' | 'lotteries' | 'games' | 'tools';
 
+export interface Link { store: 'play' | 'ios' | 'web'; label: string; href: string }
+
 export interface Project {
   id: string;
   name: string;
   group: GroupId;
   blurb: Text;
   facts: Text<string[]>;
-  links: { label: string; el?: string; href: string }[];
+  links: Link[];
+  /** Shown in place of a store when there is nothing to open yet. */
+  status?: Text;
   /** Background painted behind transparent icons. */
   bg: string;
   flagship?: boolean;
@@ -27,12 +31,12 @@ export const groups: { id: GroupId; name: Text; at: number; out?: number }[] = [
   { id: 'tools', name: { en: 'Tools', el: 'Εργαλεία' }, at: 277 },
 ];
 
-const play = (id: string) => ({
-  label: 'Google Play',
+const play = (id: string): Link => ({
+  store: 'play', label: 'Google Play',
   href: `https://play.google.com/store/apps/details?id=${id}`,
 });
-const ios = (id: string) => ({ label: 'App Store', href: `https://apps.apple.com/app/id${id}` });
-const web = (host: string) => ({ label: host, href: `https://${host}` });
+const ios = (id: string): Link => ({ store: 'ios', label: 'App Store', href: `https://apps.apple.com/app/id${id}` });
+const web = (host: string): Link => ({ store: 'web', label: host, href: `https://${host}` });
 
 export const projects: Project[] = [
   {
@@ -198,10 +202,10 @@ export const projects: Project[] = [
       el: 'Παιχνίδια του καφενείου σε μαρμάρινο τραπέζι, με έξι θαμώνες που μαθαίνουν να μετράνε τα χαρτιά σου.',
     },
     facts: {
-      en: ['Playable in the browser, in Greek', 'TypeScript, Cloudflare'],
-      el: ['Παίζεται στον browser, στα ελληνικά', 'TypeScript, Cloudflare'],
+      en: ['TypeScript, Cloudflare'],
+      el: ['TypeScript, Cloudflare'],
     },
-    links: [{ label: 'Play it', el: 'Παίξε το', href: 'https://kafeneio.nickstamp93.workers.dev' }],
+    links: [], status: { en: 'In development', el: 'Υπό ανάπτυξη' },
   },
   {
     id: 'roomfold', name: 'Roomfold', group: 'tools', flagship: true, bg: '#19304f', at: [277, 0.62], phone: [0, -0.5],
@@ -222,9 +226,9 @@ export const projects: Project[] = [
       el: 'Ένα προσεκτικό εργαλείο για Mac που δείχνει στους developers τι τρώει τον δίσκο τους πριν καθαρίσει οτιδήποτε.',
     },
     facts: {
-      en: ['Swift, native macOS', 'Not public yet'],
-      el: ['Swift, εγγενές macOS', 'Δεν έχει κυκλοφορήσει ακόμη'],
+      en: ['Swift, native macOS'],
+      el: ['Swift, εγγενές macOS'],
     },
-    links: [],
+    links: [], status: { en: 'Not public yet', el: 'Δεν έχει κυκλοφορήσει ακόμη' },
   },
 ];
