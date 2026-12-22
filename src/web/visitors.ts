@@ -19,8 +19,6 @@ const LOOK = 1.4;
 export class Visitors {
   private all: Visitor[] = [];
   private wait = 5;
-  /** The feature comes once a visit at most, so the joke stays a surprise. */
-  private joked = false;
   constructor(private spider: Spider, private strike: (x: number, y: number, force: number) => void, private pluck: (n: number) => void,
     /** A leak was left too long. */ private burst: (x: number, y: number) => void, /** One was caught here. */ private got: (id: Insect, x: number, y: number) => void) {}
 
@@ -42,8 +40,7 @@ export class Visitors {
     const fresh = bugs.filter((b) => !caught(b.id));
     const pool = fresh.length && Math.random() < 0.75 ? fresh : bugs;
     // Not before their first catch, or they'd have nothing to tell it apart from.
-    const treat = !this.joked && kinds() > 0 && Math.random() < 0.15;
-    if (treat) this.joked = true;
+    const treat = kinds() > 0 && Math.random() < 0.15;
     const id: Insect = treat ? 'feature' : pool[Math.floor(Math.random() * pool.length)].id;
     const make = (near?: Point): Visitor => {
       const to = this.spot(silk, blocked, near), a = Math.random() * Math.PI * 2;
