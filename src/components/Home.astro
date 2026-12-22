@@ -15,7 +15,7 @@ const told = new Set(stories.map((s) => s.id));
 
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Nick Stampoulis', alternateName: 'Νίκος Σταμπουλής',
-  jobTitle: 'Senior Android Engineer', url: Astro.site?.href, worksFor: { '@type': 'Organization', name: 'Kaizen Gaming' },
+  jobTitle: 'Senior Android Engineer', url: Astro.site?.href, image: new URL('/nick.webp', Astro.site).href, worksFor: { '@type': 'Organization', name: 'Kaizen Gaming' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Aristotle University of Thessaloniki' },
   address: { '@type': 'PostalAddress', addressLocality: 'Thessaloniki', addressCountry: 'GR' },
   sameAs: ['https://github.com/nickstamp93', 'https://www.linkedin.com/in/nstampoulis/'],
@@ -154,7 +154,13 @@ const person = {
 
     <section class="day path" data-veil="0.34">
       <h2>{t.pathTitle}</h2>
-      <ol>{steps.map((s) => <li><span>{s.when[lang]}</span><div><h3>{s.what[lang]}</h3><p>{s.where[lang]}</p></div></li>)}</ol>
+      <div class="path-body">
+        <figure class="me">
+          <div><img src="/nick.webp" alt="" width="400" height="500" loading="lazy" /></div>
+          <figcaption><b>{lang === 'el' ? person.alternateName : person.name}</b> {lang === 'el' ? 'Θεσσαλονίκη' : 'Thessaloniki'}</figcaption>
+        </figure>
+        <ol>{steps.map((s) => <li><span>{s.when[lang]}</span><div><h3>{s.what[lang]}</h3><p>{s.where[lang]}</p></div></li>)}</ol>
+      </div>
       <picture><source media="(max-width: 759px)" srcset="/scene/floor-s.webp" /><img class="seam floor" src="/scene/floor.webp" alt="" width="1900" height="535" loading="lazy" /></picture>
     </section>
 
