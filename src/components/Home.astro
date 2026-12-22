@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import Twigs from './Twigs.astro';
+import { flags } from '../data/flags';
 import { groups, projects, type Lang } from '../data/projects';
 import { stories } from '../data/stories';
 import { bugs, copy, email, path, silks, steps } from '../data/copy';
@@ -24,12 +24,9 @@ const person = {
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   <a class="skip" href="#list">{t.skip}</a>
   <main>
-    <section id="top" class="wrap" aria-label="Nick Stampoulis">
+    <section id="top" class="wrap" data-veil="0" aria-label="Nick Stampoulis">
       <span id="web" class="web-stop"></span>
       <div id="stage" class="stage">
-        <div class="sky night"></div>
-        <div class="sky dawn"></div>
-        <Twigs />
         <canvas id="silk" aria-hidden="true"></canvas>
 
         <div class="web-intro">
@@ -92,7 +89,7 @@ const person = {
       <p class="nudge"><span class="mouse">{t.nudgeMouse}</span><span class="thumb">{t.nudgeThumb}</span></p>
     </section>
 
-    <section id="list" class="day stories">
+    <section id="list" class="day stories" data-veil="0.74">
       <h2>{t.storiesTitle}</h2>
       {stories.map((s) => {
         const p = find(s.id);
@@ -135,7 +132,8 @@ const person = {
       })}
     </section>
 
-    <section id="about" class="day silks">
+    <section id="about" class="day silks" data-veil="0.74">
+      <picture><source media="(max-width: 759px)" srcset="/scene/cobweb-s.webp" /><img class="cobweb right" src="/scene/cobweb.webp" alt="" width="2000" height="1125" loading="lazy" /></picture>
       <div class="lead"><h2>{t.silksTitle}</h2><p>{t.silksIntro}</p></div>
       <ol>
         {silks.map((s) => (
@@ -148,17 +146,19 @@ const person = {
       </ol>
     </section>
 
-    <section class="day path">
+    <section class="day path" data-veil="0.34">
       <h2>{t.pathTitle}</h2>
       <ol>{steps.map((s) => <li><span>{s.when[lang]}</span><div><h3>{s.what[lang]}</h3><p>{s.where[lang]}</p></div></li>)}</ol>
+      <picture><source media="(max-width: 759px)" srcset="/scene/floor-s.webp" /><img class="seam floor" src="/scene/floor.webp" alt="" width="1900" height="535" loading="lazy" /></picture>
     </section>
 
     <section id="bugs" class="dusk bugs">
+      <picture><source media="(max-width: 759px)" srcset="/scene/roots-s.webp" /><img class="seam roots" src="/scene/roots.webp" alt="" width="1900" height="674" loading="lazy" /></picture>
       <div class="lead">
         <h2>{t.bugsTitle}</h2>
         <div>
           <p>{t.bugsIntro}</p>
-          <button type="button" class="primary" id="shift">{t.startShift}</button>
+          {flags.nightShift && <button type="button" class="primary" id="shift">{t.startShift}</button>}
         </div>
       </div>
       <ul id="case">
@@ -185,6 +185,7 @@ const person = {
         </div>
       </div>
       <footer>
+        <picture><source media="(max-width: 759px)" srcset="/scene/lake-s.webp" /><img class="lake" src="/scene/lake.webp" alt="" width="1920" height="1080" loading="lazy" /></picture>
         <h2>{t.contactTitle}</h2>
         <a class="big" href={`mailto:${email}`}>{email}</a>
         <canvas id="pull" aria-hidden="true"></canvas>
@@ -201,6 +202,7 @@ const person = {
   <a id="climber" href="#top" aria-label={t.climb} title={t.climb}><canvas aria-hidden="true"></canvas></a>
   <p id="toast" role="status"></p>
 
+  {flags.nightShift && (
   <dialog id="night" aria-labelledby="night-title">
     <canvas id="night-field" tabindex="-1" aria-hidden="true"></canvas>
     <div class="hud" aria-hidden="true">
@@ -221,6 +223,7 @@ const person = {
       </div>
     </div>
   </dialog>
+  )}
 
   <script>
     import '../web/main';

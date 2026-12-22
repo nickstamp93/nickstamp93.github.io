@@ -7,7 +7,7 @@ export function beadSprite() {
   const g = c.getContext('2d')!;
   // Water flips what is behind it: bright below, dark above.
   const body = g.createLinearGradient(0, 2, 0, 30);
-  body.addColorStop(0, 'rgba(40,58,84,.75)'); body.addColorStop(0.55, 'rgba(170,190,210,.55)'); body.addColorStop(1, 'rgba(255,240,226,.98)');
+  body.addColorStop(0, 'rgba(20,32,30,.8)'); body.addColorStop(0.55, 'rgba(160,178,168,.5)'); body.addColorStop(1, 'rgba(250,244,222,.98)');
   g.fillStyle = body; g.beginPath(); g.arc(16, 16, 14, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#fff'; g.beginPath(); g.arc(11, 10, 3.6, 0, Math.PI * 2); g.fill();
   return c;

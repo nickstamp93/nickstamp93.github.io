@@ -5,6 +5,7 @@ import latin from '@fontsource-variable/commissioner/files/commissioner-latin-fu
 import greek from '@fontsource-variable/commissioner/files/commissioner-greek-full-normal.woff2?url';
 import type { Lang } from '../data/projects';
 import { path } from '../data/copy';
+import Scene from '../components/Scene.astro';
 
 interface Props { lang: Lang; title: string; description: string; at?: string; hidden?: boolean; bare?: boolean }
 const { lang, title, description, at = '', hidden, bare } = Astro.props;
@@ -19,7 +20,7 @@ const card = new URL(`/share-${lang}.png`, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0c1424" />
+    <meta name="theme-color" content="#050909" />
     {hidden && <meta name="robots" content="noindex" />}
     {!hidden && !bare && (
       <Fragment>
@@ -43,5 +44,5 @@ const card = new URL(`/share-${lang}.png`, Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>
-  <body><slot /></body>
+  <body><Scene /><slot /><script>import '../web/scene';</script></body>
 </html>

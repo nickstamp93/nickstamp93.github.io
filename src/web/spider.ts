@@ -197,13 +197,13 @@ export class Spider {
     // Moonlit edge first, so black legs still read against a dark sky.
     for (const l of limbs) {
       const w = l.front ? 1.2 : 1;
-      line(l.hip, l.knee, 5 * w, '#7f93ad'); line(l.knee, l.foot, 3.5 * w, '#7f93ad');
+      line(l.hip, l.knee, 5 * w, '#93a59b'); line(l.knee, l.foot, 3.5 * w, '#93a59b');
     }
     for (const l of limbs) {
       const w = l.front ? 1.2 : 1;
-      line(l.hip, l.knee, 3.6 * w, '#10131a');
-      line(l.knee, mix(l.knee, l.foot, 0.6), 2.6 * w, '#10131a');
-      line(mix(l.knee, l.foot, 0.6), l.foot, 1.7 * w, '#10131a');
+      line(l.hip, l.knee, 3.6 * w, '#0a0e0e');
+      line(l.knee, mix(l.knee, l.foot, 0.6), 2.6 * w, '#0a0e0e');
+      line(mix(l.knee, l.foot, 0.6), l.foot, 1.7 * w, '#0a0e0e');
       line(mix(l.hip, l.knee, 0.86), mix(l.hip, l.knee, 0.97), 3.2 * w, '#e9eef4');
       line(mix(l.knee, l.foot, 0.5), mix(l.knee, l.foot, 0.58), 2.3 * w, '#e9eef4');
     }
@@ -229,9 +229,9 @@ export class Spider {
     // Head and thorax.
     ctx.beginPath(); ctx.ellipse(2.5, 0, 9.6, 8.4, 0, 0, Math.PI * 2);
     const head = ctx.createRadialGradient(5, -3, 1, 2, 0, 10);
-    head.addColorStop(0, '#49566b'); head.addColorStop(0.55, '#1a1f2a'); head.addColorStop(1, '#0c0e13');
+    head.addColorStop(0, '#4d5a55'); head.addColorStop(0.55, '#161d1c'); head.addColorStop(1, '#0c0e13');
     ctx.fillStyle = head; ctx.fill();
-    ctx.lineWidth = 0.8; ctx.strokeStyle = '#7f93ad'; ctx.stroke();
+    ctx.lineWidth = 0.8; ctx.strokeStyle = '#93a59b'; ctx.stroke();
 
     let gx = 0.9, gy = 0;
     if (this.look) {

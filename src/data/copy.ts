@@ -1,3 +1,4 @@
+import { flags } from './flags';
 import type { Lang, Text } from './projects';
 
 export const email = 'nickdevarmy@gmail.com';
@@ -11,7 +12,7 @@ const en = {
   intro: 'I’m Nick, a senior Android engineer in Thessaloniki. My own apps have passed 850,000 installs on Google Play.',
   seeProjects: 'See the projects', emailMe: 'Email me',
   nudgeMouse: 'Go on, pull a thread.', nudgeThumb: 'Go on, tap a thread.',
-  sound: 'Sound', noSpiders: 'No spiders', nav: { stories: 'Work', about: 'About', bugs: 'Play', contact: 'Contact' },
+  sound: 'Sound', noSpiders: 'No spiders', nav: { stories: 'Work', about: 'About', bugs: flags.nightShift ? 'Play' : 'Bugs', contact: 'Contact' },
   webTitle: '16 projects, 5 threads',
   webHelp: ['Open a drop to see what is inside, or ', 'read them as a list', '.'],
   close: 'Close', sameThread: 'On the same thread', readStory: 'Read the story',
@@ -21,7 +22,7 @@ const en = {
   silksIntro: 'Each one does a different job, and no web holds with only one of them. Here are mine. They’re under tension, so pluck them.',
   pathTitle: 'How the thread got here',
   bugsTitle: 'Every web catches bugs',
-  bugsIntro: 'Five kinds get into my code, and they get into this site too. When one lands on the web at the top of the page, click it and she’ll deal with it. Or take the night shift and catch them by the dozen.',
+  bugsIntro: 'Five kinds get into my code, and they get into this site too. When one lands on the web at the top of the page, click it and she’ll deal with it.' + (flags.nightShift ? ' Or take the night shift and catch them by the dozen.' : ''),
   startShift: 'Start the night shift', caughtOf: 'caught', notCaught: 'Not caught yet',
   goldTitle: 'All five caught. The web has turned to gold.', goldLink: 'See how it’s spun',
   guestsTitle: 'Leave a thread',
@@ -39,7 +40,7 @@ const en = {
     shareText: 'I caught {n} bugs on the night shift and scored {s}. Your turn:', combo: 'in a row', none: 'Nothing in the web tonight. The bugs got to production.',
   },
   behindSilk: {
-    lockedTitle: 'Not yet', lockedText: 'This room opens once you’ve caught all five kinds of bug. You can do it in one good night shift.',
+    lockedTitle: 'Not yet', lockedText: 'This room opens once you’ve caught all five kinds of bug.' + (flags.nightShift ? ' You can do it in one good night shift.' : ' They land on the web at the top of the front page.'),
     title: 'How it’s spun', intro: 'You caught all five, so here is the workshop. This is the same web and the same spider as on the front page, with the lid off. Change something and give it a pull.',
     tension: 'Tension', damping: 'Stillness', legs: 'Leg reach', spokes: 'Spokes', reset: 'Put it back',
     notes: [
@@ -56,7 +57,7 @@ const el: typeof en = {
   intro: 'Είμαι ο Νίκος, senior Android engineer στη Θεσσαλονίκη. Οι δικές μου εφαρμογές έχουν ξεπεράσει τις 850.000 εγκαταστάσεις στο Google Play.',
   seeProjects: 'Δες τα έργα', emailMe: 'Στείλε μου email',
   nudgeMouse: 'Έλα, τράβα μια κλωστή.', nudgeThumb: 'Έλα, άγγιξε μια κλωστή.',
-  sound: 'Ήχος', noSpiders: 'Χωρίς αράχνες', nav: { stories: 'Έργα', about: 'Για μένα', bugs: 'Παίξε', contact: 'Επικοινωνία' },
+  sound: 'Ήχος', noSpiders: 'Χωρίς αράχνες', nav: { stories: 'Έργα', about: 'Για μένα', bugs: flags.nightShift ? 'Παίξε' : 'Έντομα', contact: 'Επικοινωνία' },
   webTitle: '16 έργα, 5 κλωστές',
   webHelp: ['Άνοιξε μια σταγόνα για να δεις τι έχει μέσα, ή ', 'διάβασέ τα σε λίστα', '.'],
   close: 'Κλείσιμο', sameThread: 'Στην ίδια κλωστή', readStory: 'Διάβασε την ιστορία',
@@ -66,7 +67,7 @@ const el: typeof en = {
   silksIntro: 'Το καθένα κάνει άλλη δουλειά, και κανένας ιστός δεν κρατά μόνο με ένα. Αυτά είναι τα δικά μου. Είναι τεντωμένα, οπότε παίξε τα.',
   pathTitle: 'Πώς έφτασε η κλωστή ως εδώ',
   bugsTitle: 'Κάθε ιστός πιάνει έντομα',
-  bugsIntro: 'Πέντε είδη bugs μπαίνουν στον κώδικά μου, και μπαίνουν και σε αυτό το site. Όταν κάποιο κολλήσει στον ιστό στην αρχή της σελίδας, πάτησέ το και θα το αναλάβει εκείνη. Ή πιάσε νυχτερινή βάρδια και μάζεψέ τα με τη ντουζίνα.',
+  bugsIntro: 'Πέντε είδη bugs μπαίνουν στον κώδικά μου, και μπαίνουν και σε αυτό το site. Όταν κάποιο κολλήσει στον ιστό στην αρχή της σελίδας, πάτησέ το και θα το αναλάβει εκείνη.' + (flags.nightShift ? ' Ή πιάσε νυχτερινή βάρδια και μάζεψέ τα με τη ντουζίνα.' : ''),
   startShift: 'Ξεκίνα τη νυχτερινή βάρδια', caughtOf: 'πιασμένα', notCaught: 'Δεν πιάστηκε ακόμη',
   goldTitle: 'Τα έπιασες και τα πέντε. Ο ιστός έγινε χρυσός.', goldLink: 'Δες πώς υφαίνεται',
   guestsTitle: 'Άφησε μια κλωστή',
@@ -84,7 +85,7 @@ const el: typeof en = {
     shareText: 'Έπιασα {n} bugs στη νυχτερινή βάρδια και έκανα {s}. Σειρά σου:', combo: 'στη σειρά', none: 'Άδειος ο ιστός απόψε. Τα bugs πέρασαν στην παραγωγή.',
   },
   behindSilk: {
-    lockedTitle: 'Όχι ακόμη', lockedText: 'Αυτό το δωμάτιο ανοίγει όταν πιάσεις και τα πέντε είδη. Γίνεται σε μία καλή νυχτερινή βάρδια.',
+    lockedTitle: 'Όχι ακόμη', lockedText: 'Αυτό το δωμάτιο ανοίγει όταν πιάσεις και τα πέντε είδη.' + (flags.nightShift ? ' Γίνεται σε μία καλή νυχτερινή βάρδια.' : ' Κολλάνε στον ιστό, στην αρχή της αρχικής σελίδας.'),
     title: 'Πώς υφαίνεται', intro: 'Τα έπιασες και τα πέντε, οπότε να το εργαστήριο. Ο ίδιος ιστός και η ίδια αράχνη με την αρχική σελίδα, χωρίς το καπάκι. Άλλαξε κάτι και τράβα.',
     tension: 'Τάση', damping: 'Ηρεμία', legs: 'Άνοιγμα ποδιών', spokes: 'Ακτίνες', reset: 'Όπως πριν',
     notes: [

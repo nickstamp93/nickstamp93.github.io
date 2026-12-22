@@ -2,7 +2,7 @@
 
 My personal site: a spider's web of the apps I make. Live at <https://nickstamp93.github.io/>.
 
-- `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, and `night.ts` is the sixty-second game.
+- `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, `scene.ts` moves the forest behind the page, and `night.ts` is a sixty-second game that is switched off in `src/data/flags.ts`.
 - `src/data/` has all the words and projects, in English and Greek.
 - `worker/` is a small Cloudflare Worker for the web visitors share and the live figures. The site works without it.
 
@@ -16,3 +16,5 @@ npm run deploy     # builds and publishes to the gh-pages branch
 To run the Worker locally: `npx wrangler dev --port 8791 --var SITE:http://localhost:4391` inside `worker/`.
 
 `public/app-ads.txt` has to stay at the root of the site. Ad networks read it to verify the apps.
+
+`public/scene/` holds the painted layers: forest, moon, trunks, branches, mist, cobweb, undergrowth, roots and lake. They were made with Gemini, then cut out so each one can move on its own. Files ending in `-s` are the phone versions.

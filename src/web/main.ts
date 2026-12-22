@@ -3,6 +3,7 @@ import { groups, projects, type GroupId, type Project } from '../data/projects';
 import { stories } from '../data/stories';
 import { golden, kinds, lang, onCatch, read, write } from './collection';
 import { beadSprite, lens } from './dew';
+import { moon } from './scene';
 import { seeded, Silk, TURNS, type Point } from './silk';
 import { sound } from './sound';
 import { Spider } from './spider';
@@ -18,6 +19,14 @@ const ctx = canvas.getContext('2d')!;
 const dropLayer = $('#drops'), card = $('#card'), hero = $('#hero');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const bead = beadSprite();
+/** The soft shadow under each drop, drawn once. */
+const shade = document.createElement('canvas');
+{
+  shade.width = shade.height = 128;
+  const g = shade.getContext('2d')!, c = g.createRadialGradient(64, 64, 19, 64, 64, 64);
+  c.addColorStop(0, 'rgba(4,8,8,.55)'); c.addColorStop(1, 'rgba(4,8,8,0)');
+  g.fillStyle = c; g.fillRect(0, 0, 128, 128);
+}
 
 /* The opening: she drops in, throws the radials, then lays the spiral. Seconds. */
 const LAND = 0.85, RAYS = 1.95, DONE = 5.1;
@@ -131,7 +140,7 @@ function tie(el: HTMLElement): Point {
 }
 
 function aim(jump = false) {
-  const t = ramp(scroll, 0.04, 0.62);
+  const t = ramp(scroll, 0.03, 0.56);
   const from = compact ? { x: 0.5 * w, y: 0.31 * h, s: 0.8 } : { x: 0.735 * w, y: 0.5 * h, s: 0.94 };
   const to = compact ? { x: 0.5 * w, y: 0.555 * h, s: 1 } : { x: 0.5 * w, y: 0.535 * h, s: 1 };
   const open = card.dataset.open === 'true';
@@ -143,14 +152,20 @@ function aim(jump = false) {
   cam.x = mix(from.x, to.x, t) + cam.nudgeX; cam.y = mix(from.y, to.y, t) + cam.nudgeY; cam.s = mix(from.s, to.s, t) * cam.zoom;
 }
 
+/** The moon hangs right behind the hub, so she is always a shape against it. */
+const MOON = () => (compact ? 0.62 : 0.74);
+function hangMoon() {
+  moon(cam.x, cam.y, silk.height * MOON() * mix(cam.s, 1, 0.5), mix(0.62, 0.8, dawn), ramp(scroll, 0, 0.8), Math.max(0, -stage.getBoundingClientRect().top));
+}
+
 function readScroll() {
   const range = wrap.offsetHeight - h;
   scroll = clamp(-wrap.getBoundingClientRect().top / (range || 1));
-  dawn = ramp(scroll, 0.2, 0.78);
+  dawn = ramp(scroll, 0.14, 0.62);
   stage.style.setProperty('--dawn', dawn.toFixed(3));
   // The headline lets go of the web and fades before it can slide under the header.
   stage.parentElement!.style.setProperty('--hero', (1 - ramp(scroll, 0.09, 0.24)).toFixed(3));
-  const ready = scroll > 0.6;
+  const ready = scroll > 0.48;
   if (dropLayer.inert === ready) { dropLayer.inert = !ready; if (!ready) close(false); }
 }
 
@@ -287,6 +302,7 @@ function frame(dt: number) {
   time += dt; clock += dt;
   readScroll();
   aim();
+  hangMoon();
   if (scroll > 0.25 && !built()) skip();
   silk.wind = calm.matches ? 0 : 1;
   spider.still = calm.matches;
@@ -304,7 +320,7 @@ function frame(dt: number) {
   } else open();
 
   for (const d of drops) {
-    d.grown = ramp(scroll, 0.46 + (d.node % 7) * 0.012, 0.66 + (d.node % 7) * 0.012);
+    d.grown = ramp(scroll, 0.26 + (d.node % 7) * 0.014, 0.46 + (d.node % 7) * 0.014);
     silk.weight[d.node] = calm.matches ? 0 : d.grown * d.r * 130;
     const want = d === selected ? 0.16 : d.button.matches(':hover, :focus-visible') ? 0.1 : 0;
     d.swell += (want - d.swell) * Math.min(1, dt * 12);
@@ -404,16 +420,30 @@ function draw() {
   for (const c of silk.corners) { guys.moveTo(c.knot.x, c.knot.y); guys.lineTo(c.far.x, c.far.y); }
 
   const base = mix(0.27, 0.42, dawn) + gold * 0.34;
-  const tint = [mix(216, 255, gold), mix(230, 192, gold), mix(248, 84, gold)].map(Math.round).join();
+  const tint = [mix(222, 255, gold), mix(228, 192, gold), mix(212, 84, gold)].map(Math.round).join();
   const reach = compact ? 190 : 330;
   const torch = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, reach);
   torch.addColorStop(0, `rgba(${tint},.95)`); torch.addColorStop(0.4, `rgba(${tint},.42)`); torch.addColorStop(1, `rgba(${tint},0)`);
-  ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(${tint},${base})`; ctx.stroke(fine);
-  ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${tint},${base + 0.1})`; ctx.stroke(strong);
+  // Against the moon a thread is a dark line; against the dark it is a pale one.
+  const disc = (silk.height * MOON() * mix(cam.s, 1, 0.5)) / cam.s;
+  const thread = (alpha: number) => {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, disc);
+    g.addColorStop(0, `rgba(7,12,11,${alpha + 0.42})`); g.addColorStop(0.955, `rgba(7,12,11,${alpha + 0.36})`); g.addColorStop(1, `rgba(${tint},${alpha})`);
+    return g;
+  };
+  ctx.lineWidth = 0.9; ctx.strokeStyle = thread(base); ctx.stroke(fine);
+  ctx.lineWidth = 1.1; ctx.strokeStyle = thread(base + 0.1); ctx.stroke(strong);
   ctx.globalAlpha = frameIn; ctx.lineWidth = 1.3; ctx.stroke(rim);
   // Kept faint behind the headline so it never crosses out the text.
   ctx.globalAlpha = frameIn * mix(0.25, 1, ramp(scroll, 0.15, 0.4)); ctx.stroke(guys); ctx.globalAlpha = 1;
+  // Only while there is a pointer to light the way: a phone at rest skips all of this.
+  if (pointer && time - pointer.at < 6) {
+  ctx.save();
+  const dark = new Path2D(); dark.rect(-w * 2, -h * 2, w * 4, h * 4); dark.arc(0, 0, disc, 0, Math.PI * 2);
+  ctx.clip(dark, 'evenodd');
   ctx.strokeStyle = torch; ctx.lineWidth = 1.1; ctx.stroke(fine); ctx.lineWidth = 1.25; ctx.stroke(strong);
+  ctx.restore();
+  }
 
   if (clock < RAYS) {
     ctx.globalAlpha = 1 - ramp(clock, RAYS - 0.4, RAYS);
@@ -425,7 +455,7 @@ function draw() {
   for (const t of tethers) {
     if (t.life <= 0) continue;
     const ax = px[t.node], ay = py[t.node];
-    ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(226,237,252,${0.62 * t.life})`;
+    ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(230,232,216,${0.62 * t.life})`;
     ctx.beginPath();
     if (t.snapped) {
       // Both ends curl back after the snap.
@@ -480,14 +510,12 @@ function draw() {
     const r = d.r * d.grown * (1 + d.swell);
     ctx.save();
     ctx.translate(x, y); ctx.globalAlpha = dim;
-    const halo = ctx.createRadialGradient(0, r * 0.5, r * 0.5, 0, r * 0.5, r * 1.7);
-    halo.addColorStop(0, 'rgba(12,20,34,.42)'); halo.addColorStop(1, 'rgba(12,20,34,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, r * 0.5, r * 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(shade, -r * 1.7, -r * 1.2, r * 3.4, r * 3.4);
     ctx.scale(1 - jelly, 1.03 + jelly);
     if (d.art) ctx.drawImage(d.art, -r, -r, r * 2, r * 2);
     else { ctx.fillStyle = d.project.bg; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); }
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.5)';
-    ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(0, r - 0.5), 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 
@@ -511,8 +539,9 @@ function loop(now: number) {
   if (!running) return;
   const dt = Math.min(0.04, (now - before) / 1000 || 0.016);
   before = now;
-  frame(dt);
+  // Ask for the next frame first: if one frame ever fails, the web must not freeze with it.
   requestAnimationFrame(loop);
+  frame(dt);
 }
 function sync() {
   const should = visible && !document.hidden && !document.querySelector('dialog[open]');
@@ -528,7 +557,8 @@ addEventListener('resize', layout);
 document.addEventListener('visibilitychange', sync);
 addEventListener('night', sync);
 onCatch(() => { const t = $('#tally'); t.hidden = !kinds(); t.querySelector('b')!.textContent = String(kinds()); });
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(stage);
+// The last entry is the current one, and merely touching the edge of the screen is not being on it.
+new IntersectionObserver((all) => { visible = all[all.length - 1].intersectionRatio > 0; sync(); }, { threshold: [0, 0.01] }).observe(stage);
 // The headline moves when its typeface arrives, so tie the threads again.
 void document.fonts.ready.then(() => { const keep = clock; w = 0; layout(); clock = keep; });
 sync();

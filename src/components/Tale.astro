@@ -14,7 +14,7 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
 
 <Page lang={lang} title={`${p.name}: ${s.title[lang]}. Nick Stampoulis`} description={s.problem[lang]} at={`work/${id}/`}>
   <main class:list={['tale-page', { wide: s.wide }]}>
-    <header class="tale-head">
+    <header class="tale-head" data-veil="0.1">
       <div class="tale-bar">
         <a class="name" href={path(lang, '#list')}>{t.story.back}</a>
         <a class="lang" href={path(other, `work/${id}/`)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
@@ -28,7 +28,7 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
       </div>
     </header>
 
-    <div class="tale-body">
+    <div class="tale-body" data-veil="0.78">
       <section><h2>{t.story.problem}</h2><p>{s.problem[lang]}</p></section>
       <div class="shots" role="group" aria-label={`${lang === 'el' ? 'Οθόνες από' : 'Screens from'} ${p.name}`} tabindex="0">
         {s.shots.map((shot) => <img src={`/shots/${shot.src}.webp`} alt={shot.alt[lang]} loading="lazy" width={s.wide ? 1400 : 540} height={s.wide ? 788 : 1180} />)}

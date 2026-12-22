@@ -278,7 +278,7 @@ function draw() {
 function loop(now: number) {
   if (!running) return;
   const dt = Math.min(0.04, (now - before) / 1000 || 0.016);
-  before = now; step(dt); draw(); requestAnimationFrame(loop);
+  before = now; requestAnimationFrame(loop); step(dt); draw();
 }
 
 /* ---------- the panel ---------- */
@@ -309,10 +309,14 @@ export async function scoreCard(points = score, tally = got): Promise<Blob> {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const g = c.getContext('2d')!;
   const sky = g.createRadialGradient(760, 470, 40, 760, 470, 1150);
-  sky.addColorStop(0, '#2b4166'); sky.addColorStop(0.5, '#172540'); sky.addColorStop(1, '#0c1424');
+  sky.addColorStop(0, '#3a4640'); sky.addColorStop(0.5, '#121c1a'); sky.addColorStop(1, '#050909');
   g.fillStyle = sky; g.fillRect(0, 0, 1080, 1350);
   const cx = 770, cy = 440;
-  g.strokeStyle = 'rgba(214,227,244,.42)'; g.lineWidth = 2;
+  const disc = new Image(); disc.src = '/scene/moon.webp';
+  await disc.decode().then(() => { g.globalAlpha = 0.85; g.drawImage(disc, cx - 300, cy - 300, 600, 600); g.globalAlpha = 1; }).catch(() => {});
+  const thread = g.createRadialGradient(cx, cy, 0, cx, cy, 300);
+  thread.addColorStop(0.96, 'rgba(7,12,11,.8)'); thread.addColorStop(1, 'rgba(222,228,212,.42)');
+  g.strokeStyle = thread; g.lineWidth = 2;
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 1300, cy + Math.sin(a) * 1300); g.stroke(); }
   for (let r = 50; r < 1100; r += 44) {
     g.beginPath();
@@ -325,8 +329,8 @@ export async function scoreCard(points = score, tally = got): Promise<Blob> {
   const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: () => ({ x: 0, y: 0 }), sway: () => ({ x: 0, y: 0 }) };
   const her = new Spider(air, { x: cx, y: cy }); her.size = 4.2; her.reach = 1.22; her.yarn = spider.yarn; her.plant(); her.update(0.3); her.draw(g);
   const face = '"Commissioner Variable", sans-serif';
-  g.fillStyle = 'rgba(12,20,36,.78)'; g.fillRect(0, 800, 1080, 550);
-  g.fillStyle = '#eef3fa'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(5,9,9,.84)'; g.fillRect(0, 800, 1080, 550);
+  g.fillStyle = '#ece9de'; g.textAlign = 'left';
   g.font = `650 54px ${face}`; g.fillText(t.title, 72, 896);
   g.font = `680 210px ${face}`; g.fillText(String(points), 62, 1082);
   let x = 92;

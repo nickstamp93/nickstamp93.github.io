@@ -1,6 +1,7 @@
 /** Everything under the big web: the silks, the bug case, the shared web and the last thread. */
 import type { BugId, SilkKind } from '../data/copy';
 import { ask } from './api';
+import { flags } from '../data/flags';
 import { drawBug } from './bugs';
 import { caught, golden, onCatch, read, write } from './collection';
 import { showLive } from './live';
@@ -30,7 +31,7 @@ function player(el: Element, tick: (dt: number) => boolean) {
     if (on) requestAnimationFrame(loop);
   };
   const wake = () => { if (!on && seen) { on = true; last = performance.now(); requestAnimationFrame(loop); } };
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }, { rootMargin: '60px' }).observe(el);
+  new IntersectionObserver((all) => { seen = all[all.length - 1].isIntersecting; wake(); }, { rootMargin: '60px' }).observe(el);
   document.addEventListener('visibilitychange', wake);
   return wake;
 }
@@ -42,7 +43,7 @@ document.querySelectorAll<HTMLElement>('[data-silk]').forEach((li, i) => {
   const wake = player(li, (dt) => {
     s.step(dt);
     const { w, h, ctx } = fit(canvas); s.len = w; s.y = h / 2;
-    drawStrand(ctx, s, kind, '#22324a');
+    drawStrand(ctx, s, kind, '#cfd6c8');
     return s.ringing;
   });
   let side = 0;
@@ -67,8 +68,8 @@ onCatch(() => {
   for (const li of document.querySelectorAll<HTMLElement>('[data-bug]')) {
     const id = li.dataset.bug as BugId, n = caught(id), { w, h, ctx } = fit(li.querySelector('canvas')!);
     ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(-0.5); ctx.scale(3.1, 3.1);
-    if (!n) ctx.filter = 'brightness(0)';
-    ctx.globalAlpha = n ? 1 : 0.42;
+    if (!n) ctx.filter = 'grayscale(1) brightness(0.55)';
+    ctx.globalAlpha = n ? 1 : 0.5;
     drawBug(ctx, id, 0.4, false); ctx.restore();
     li.classList.toggle('have', n > 0);
     const count = li.querySelector<HTMLElement>('.count')!;
@@ -77,7 +78,7 @@ onCatch(() => {
   $('#gold').hidden = !golden();
 });
 
-$('#shift').addEventListener('click', () => void import('./night').then((n) => n.openNight()));
+if (flags.nightShift) $('#shift').addEventListener('click', () => void import('./night').then((n) => n.openNight()));
 
 /* ---------- the web everyone shares ---------- */
 
@@ -89,11 +90,11 @@ type Line = [number, number, number, number];
   const draw = () => {
     const { w, h, ctx } = fit(canvas), X = (x: number) => (x / 1000) * w, Y = (y: number) => (y / 1000) * h;
     const rand = seeded(12), cx = X(560), cy = Y(470), R = Math.hypot(w, h) * 0.6;
-    ctx.strokeStyle = 'rgba(196,212,236,.2)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(206,216,200,.38)'; ctx.lineWidth = 1;
     const at: number[] = Array.from({ length: 15 }, (_, i) => ((i + rand() * 0.4) / 15) * Math.PI * 2);
     ctx.beginPath(); for (const a of at) { ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R * 1.5, cy + Math.sin(a) * R * 1.5); } ctx.stroke();
     // A bare scaffold of rings, so the first visitor has something to hang a thread on.
-    ctx.strokeStyle = 'rgba(196,212,236,.12)'; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(206,216,200,.24)'; ctx.beginPath();
     for (let r = 0.09; r < 1; r += 0.105) at.concat(at[0] + Math.PI * 2).forEach((a, i) => {
       const x = cx + Math.cos(a) * r * R, y = cy + Math.sin(a) * r * R;
       if (!i) { ctx.moveTo(x, y); return; }
@@ -106,7 +107,7 @@ type Line = [number, number, number, number];
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + Math.hypot(x2 - x1, y2 - y1) * 0.03, x2, y2); ctx.stroke();
       for (const [x, y] of [[x1, y1], [x2, y2]]) { ctx.beginPath(); ctx.arc(x, y, width + 0.9, 0, 7); ctx.fill(); }
     };
-    lines.forEach((l, i) => stroke(l, `rgba(222,234,250,${0.24 + 0.44 * ((i + 1) / lines.length)})`, 1.1));
+    lines.forEach((l, i) => stroke(l, `rgba(232,232,216,${0.24 + 0.44 * ((i + 1) / lines.length)})`, 1.1));
     if (mine) { stroke(mine, 'rgba(255,108,70,.2)', 7, fresh); stroke(mine, '#ff7a55', 2, fresh); }
     if (from && to) stroke([from.x, from.y, to.x, to.y], '#ffd9c9', 1.6);
   };
