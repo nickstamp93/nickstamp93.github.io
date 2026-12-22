@@ -30,7 +30,8 @@ const en = {
   guestsDone: 'Got it. That one’s yours.', guestsOffline: 'The shared web can’t be reached right now. I’ll add yours when it’s back.',
   contactTitle: 'Got something that needs weaving?', elsewhere: 'Elsewhere',
   climb: 'Back to the top', skip: 'Skip to the projects',
-  story: { problem: 'The knot', built: 'What I built', result: 'Where it stands', next: 'Next story', back: 'Back to the web', madeWith: 'Made with' },
+  story: { problem: 'The knot', built: 'What I built', result: 'Where it stands', next: 'Next story', back: 'Back to the web', madeWith: 'Made with', overview: 'In short', features: 'What it does', since: 'First release', runsOn: 'Runs on', kind: 'Category', facts: 'At a glance' },
+  work: { title: 'All my projects', intro: 'TV and lottery apps, everyday services for Greece, a café full of card games and a few tools. Some have a case study. Most of the others you can open straight from here.', description: 'Every app, site and tool by Nick Stampoulis, with case studies on how the main ones were built.', studies: 'Case studies', rest: 'More projects', read: 'Read the case study', all: 'All projects' },
   notFoundTitle: 'This thread leads nowhere', notFoundText: 'The page you followed has snapped off, or was never spun.', notFoundLink: 'Go back to the web',
   game: {
     title: 'Night shift', ready: 'Sixty seconds. Drag to spin a thread, and she’ll collect whatever flies into it. Silk runs out, but every catch gives some back.',
@@ -75,7 +76,8 @@ const el: typeof en = {
   guestsDone: 'Το έπιασα. Αυτό είναι δικό σου.', guestsOffline: 'Ο κοινός ιστός δεν απαντά αυτή τη στιγμή. Θα προσθέσω το δικό σου μόλις επανέλθει.',
   contactTitle: 'Έχεις κάτι που θέλει ύφανση;', elsewhere: 'Αλλού',
   climb: 'Πίσω στην κορυφή', skip: 'Μετάβαση στα έργα',
-  story: { problem: 'Ο κόμπος', built: 'Τι έφτιαξα', result: 'Πού βρίσκεται', next: 'Επόμενη ιστορία', back: 'Πίσω στον ιστό', madeWith: 'Φτιαγμένο με' },
+  story: { problem: 'Ο κόμπος', built: 'Τι έφτιαξα', result: 'Πού βρίσκεται', next: 'Επόμενη ιστορία', back: 'Πίσω στον ιστό', madeWith: 'Φτιαγμένο με', overview: 'Με λίγα λόγια', features: 'Τι κάνει', since: 'Πρώτη κυκλοφορία', runsOn: 'Τρέχει σε', kind: 'Κατηγορία', facts: 'Με μια ματιά' },
+  work: { title: 'Όλα τα έργα μου', intro: 'Εφαρμογές για τηλεόραση και κληρώσεις, υπηρεσίες για την καθημερινότητα στην Ελλάδα, ένα καφενείο γεμάτο χαρτιά και μερικά εργαλεία. Κάποια έχουν τη δική τους ιστορία. Τα περισσότερα από τα υπόλοιπα τα ανοίγεις κατευθείαν από εδώ.', description: 'Όλες οι εφαρμογές, τα sites και τα εργαλεία του Νίκου Σταμπουλή, και πώς φτιάχτηκαν τα κυριότερα.', studies: 'Οι ιστορίες τους', rest: 'Περισσότερα έργα', read: 'Διάβασε την ιστορία', all: 'Όλα τα έργα' },
   notFoundTitle: 'Αυτή η κλωστή δεν βγάζει πουθενά', notFoundText: 'Η σελίδα που ακολούθησες κόπηκε, ή δεν υφάνθηκε ποτέ.', notFoundLink: 'Γύρνα στον ιστό',
   game: {
     title: 'Νυχτερινή βάρδια', ready: 'Εξήντα δευτερόλεπτα. Σύρε για να υφάνεις μια κλωστή, και θα μαζεύει ό,τι πέφτει πάνω της. Το μετάξι τελειώνει, αλλά κάθε έντομο σου δίνει λίγο πίσω.',

@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import Device from './Device.astro';
-import { projects, type Lang } from '../data/projects';
+import { groups, projects, type Lang } from '../data/projects';
 import { badges } from '../data/stores';
 import { stories } from '../data/stories';
 import { copy, path } from '../data/copy';
@@ -12,13 +12,17 @@ const other: Lang = lang === 'en' ? 'el' : 'en';
 const at = stories.findIndex((s) => s.id === id);
 const s = stories[at], next = stories[(at + 1) % stories.length];
 const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id === next.id)!;
+const facts = [
+  [t.story.since, s.since], [t.story.runsOn, s.runsOn[lang]],
+  [t.story.kind, groups.find((g) => g.id === p.group)!.name[lang]], [t.story.madeWith, s.madeWith],
+];
 ---
 
 <Page lang={lang} title={`${p.name}: ${s.title[lang]}. Nick Stampoulis`} description={s.problem[lang]} at={`work/${id}/`}>
   <main class:list={['tale-page', { wide: s.wide }]}>
     <header class="tale-head" data-veil="0.1">
       <div class="tale-bar">
-        <a class="name" href={path(lang, '#list')}>{t.story.back}</a>
+        <a class="name" href={path(lang, 'work/')}>{t.work.all}</a>
         <a class="lang" href={path(other, `work/${id}/`)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
       </div>
       <div class="hang" aria-hidden="true"><i></i><img src={`/icons/${id}.webp`} alt="" width="116" height="116" style={`background:${p.bg}`} /></div>
@@ -26,23 +30,20 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
         <p>{p.name}</p>
         <h1>{s.title[lang]}</h1>
         {s.stat && <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel?.[lang]}</p>}
+        <p class="stores" set:html={badges(p, lang)} />
       </div>
     </header>
 
     <div class="tale-body" data-veil="0.78">
+      <dl class="glance" aria-label={t.story.facts}>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <section><h2>{t.story.overview}</h2><p>{s.overview[lang]}</p></section>
       <section><h2>{t.story.problem}</h2><p>{s.problem[lang]}</p></section>
       <div class="shots" role="group" aria-label={`${lang === 'el' ? 'Οθόνες από' : 'Screens from'} ${p.name}`} tabindex="0">
         {s.shots.map((shot) => <Device shot={shot} story={s} lang={lang} alt={shot.alt[lang]} />)}
       </div>
       <section><h2>{t.story.built}</h2><ul>{s.built[lang].map((b) => <li>{b}</li>)}</ul></section>
-      <section>
-        <h2>{t.story.result}</h2>
-        <div>
-          <p>{s.result[lang]}</p>
-          <p class="made">{t.story.madeWith} {p.facts[lang][p.facts[lang].length - 1]}.</p>
-          <p class="stores" set:html={badges(p, lang)} />
-        </div>
-      </section>
+      <section><h2>{t.story.features}</h2><ul class="does">{s.features[lang].map((f) => <li>{f}</li>)}</ul></section>
+      <section><h2>{t.story.result}</h2><ul>{s.result[lang].map((r) => <li>{r}</li>)}</ul></section>
     </div>
 
     <a class="tale-next" href={path(lang, `work/${next.id}/`)}>

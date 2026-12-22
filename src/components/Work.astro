@@ -1,0 +1,62 @@
+---
+import Page from '../layouts/Page.astro';
+import Device from './Device.astro';
+import { projects, type Lang } from '../data/projects';
+import { badges } from '../data/stores';
+import { stories } from '../data/stories';
+import { copy, email, path } from '../data/copy';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = copy[lang];
+const other: Lang = lang === 'en' ? 'el' : 'en';
+const studies = stories.map((s) => ({ s, p: projects.find((p) => p.id === s.id)! }));
+const rest = projects.filter((p) => !stories.some((s) => s.id === p.id));
+---
+
+<Page lang={lang} title={`${t.work.title}. Nick Stampoulis`} description={t.work.description} at="work/">
+  <main class="work" data-veil="0.6">
+    <div class="tale-bar">
+      <a class="name" href={path(lang)}>{t.story.back}</a>
+      <a class="lang" href={path(other, 'work/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
+    </div>
+    <div class="work-top"><h1>{t.work.title}</h1><p>{t.work.intro}</p></div>
+
+    <section aria-labelledby="studies">
+      <h2 id="studies">{t.work.studies}</h2>
+      <ul class="jobs">
+        {studies.map(({ s, p }) => (
+          <li>
+            <div class="job-art" aria-hidden="true" style={`--bg:${s.art ?? p.bg}`}>
+              {s.shots.slice(0, s.wide || s.shots[0].tv ? 1 : 2).map((shot) => <Device shot={shot} story={s} lang={lang} />)}
+            </div>
+            <div class="job-text">
+              <h3><a href={path(lang, `work/${p.id}/`)}>{p.name}</a></h3>
+              <p>{p.blurb[lang]}</p>
+              <p class="when">{s.since}. {s.runsOn[lang]}.</p>
+              <span class="go" aria-hidden="true">{t.work.read}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="rest">
+      <h2 id="rest">{t.work.rest}</h2>
+      <ul class="jobs rest">
+        {rest.map((p) => (
+          <li>
+            <div class="job-drop" aria-hidden="true"><i></i><img src={`/icons/${p.id}.webp`} alt="" width="72" height="72" loading="lazy" style={`background:${p.bg}`} /></div>
+            <div class="job-text">
+              <h3>{p.name}</h3>
+              <p>{p.blurb[lang]}</p>
+              <p class="when">{p.facts[lang].join('. ')}.</p>
+              <p class="stores" set:html={badges(p, lang)} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="work-end"><p>{t.contactTitle}</p><a class="big" href={`mailto:${email}`}>{email}</a></div>
+  </main>
+</Page>

@@ -33,7 +33,7 @@ const person = {
 
         <div class="web-intro">
           <h2>{t.webTitle}</h2>
-          <p>{t.webHelp[0]}<a href="#list">{t.webHelp[1]}</a>{t.webHelp[2]}</p>
+          <p>{t.webHelp[0]}<a href={path(lang, 'work/')}>{t.webHelp[1]}</a>{t.webHelp[2]}</p>
         </div>
 
         <div class="threads" aria-hidden="true">{groups.map((g) => <span data-thread={g.id}>{g.name[lang]}</span>)}</div>
@@ -49,7 +49,7 @@ const person = {
         <header>
           <a class="name" href="#top">Nick <span>Stampoulis</span></a>
           <nav aria-label={lang === 'el' ? 'Ενότητες' : 'Sections'}>
-            <a href="#list">{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#contact">{t.nav.contact}</a>
+            <a href={path(lang, 'work/')}>{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#contact">{t.nav.contact}</a>
           </nav>
           <div class="switches">
             <button type="button" id="sound" aria-pressed="false">{t.sound}</button>
@@ -132,6 +132,7 @@ const person = {
           </div>
         );
       })}
+      <a class="go" href={path(lang, 'work/')}>{t.work.all}</a>
     </section>
 
     <section id="about" class="day silks" data-veil="0.8">
