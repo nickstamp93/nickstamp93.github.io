@@ -1,9 +1,9 @@
-/** Keeps the web that visitors share, and a couple of live figures from my own products. */
+/** Keeps the web that visitors share, and the latest KINO draw from one of my own products. */
 
 const SHOWN = 60;
 const KINDS = ['null', 'offbyone', 'race', 'leak', 'heisen'];
 /** A figure older than this is hidden rather than shown as today's. */
-const STALE = { fuel: 36 * 3600_000, kino: 12 * 3600_000 };
+const STALE = { kino: 12 * 3600_000 };
 
 interface Bug { key: string; kind: string; x: number; y: number }
 
@@ -27,12 +27,6 @@ async function page(url: string) {
 }
 
 const readers = {
-  async fuel() {
-    const m = /μέση αμόλυβδη (\d),(\d{3})\s*€/.exec(await page('https://efuel.gr/'));
-    const price = m ? Number(`${m[1]}.${m[2]}`) : NaN;
-    if (!(price > 0.8 && price < 4)) throw new Error('no believable fuel price on the page');
-    return { price };
-  },
   async kino() {
     const m = /ΚΙΝΟ - Draw #(\d{7})/.exec(await page('https://www.luckyplay.gr/el'));
     if (!m) throw new Error('no KINO draw on the page');
@@ -60,7 +54,7 @@ export default {
       }
       if (at === 'GET /live') {
         const { results } = await env.DB.prepare('SELECT name, value, at FROM live').all<{ name: keyof typeof STALE; value: string; at: number }>();
-        const live: Record<string, unknown> = { fuel: null, kino: null };
+        const live: Record<string, unknown> = { kino: null };
         for (const r of results) if (Date.now() - r.at < STALE[r.name]) live[r.name] = JSON.parse(r.value);
         // The timer normally keeps these fresh. If it has slipped, catch up behind this answer.
         const newest = Math.max(0, ...results.map((r) => r.at));

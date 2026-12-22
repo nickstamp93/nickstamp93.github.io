@@ -1,0 +1,12 @@
+---
+/** A screenshot inside the thing it runs on. All the frame's sizes follow its width, so it can be any size. */
+import type { Story } from '../data/stories';
+interface Props { shot: Story['shots'][number]; story: Story; alt?: string }
+const { shot, story, alt = '' } = Astro.props;
+---
+
+<span class:list={['device', story.wide ? 'laptop' : 'phone']}>
+  <span class:list={['shell', { hole: !story.wide && !story.ownTop }]}>
+    <img src={`/shots/${shot.src}.webp`} alt={alt} loading="lazy" width={story.wide ? 1400 : 540} height={story.wide ? 788 : (story.tall ?? 1236)} />
+  </span>
+</span>

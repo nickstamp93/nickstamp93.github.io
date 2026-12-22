@@ -151,9 +151,9 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 /* The only light in here is the screens. */
 .tale-art::before { content: ''; position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, color-mix(in oklab, var(--bg) 62%, #cfe0c8 14%), color-mix(in oklab, var(--bg) 40%, transparent) 42%, transparent); opacity: 0.5; transition: opacity 0.5s; }
 .tale-art:hover::before { opacity: 0.8; }
-.tale-art img { position: relative; width: 37%; height: auto; align-self: flex-start; border-radius: 22px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 40px 70px -20px #000; }
-.tale-art img + img { margin-top: 15%; }
-.tale.wide .tale-art img { width: 92%; border-radius: 12px; }
+.tale-art .device { width: 39%; align-self: flex-start; }
+.tale-art .device + .device { margin-top: 15%; }
+.tale.wide .tale-art .device { width: 94%; }
 .tale-name { display: flex; align-items: center; gap: 11px; font-weight: 600; margin-bottom: 12px; }
 .tale h3 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.04; font-weight: 650; letter-spacing: -0.015em; margin-bottom: 16px; }
 .tale h3 a { text-decoration: none; }
@@ -277,11 +277,26 @@ footer nav svg { width: 18px; height: 18px; }
 .dark { padding: 0 22px; border-radius: 24px; background: #263434; color: #fff; text-decoration: none; }
 .dark:hover { background: #344646; }
 .shots { display: flex; justify-content: center; gap: clamp(12px, 3vw, 44px); }
-.shots img { width: min(30%, 330px); height: auto; border-radius: clamp(12px, 2vw, 30px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 40px 70px -20px #000; }
-.shots img:nth-child(2) { translate: 0 34px; }
+.shots .device { width: min(30%, 340px); }
+.shots .device:nth-child(2) { translate: 0 34px; }
 .wide .shots { display: grid; grid-template-columns: 1fr 1fr; }
-.wide .shots img { width: 100%; translate: none; border-radius: 16px; }
-.wide .shots img:first-child { grid-column: 1 / 3; }
+.wide .shots .device { width: 100%; translate: none; }
+.wide .shots .device:first-child { grid-column: 1 / 3; }
+
+/* ---------- what the screenshots run on ---------- */
+.device { position: relative; display: block; flex: none; container-type: inline-size; }
+.shell { position: relative; display: block; }
+.shell img { display: block; width: 100%; height: auto; }
+.phone .shell { padding: 2.9cqw; border-radius: 15cqw; background: #050707; box-shadow: inset 0 0 0 0.7cqw #6d7a74, inset 0 0 0 1.3cqw #1b2321, 0 0 0 1px #000, 0 40px 70px -20px #000; }
+.phone img { border-radius: 12.2cqw; }
+/* Volume above, power below. */
+.phone .shell::before { content: ''; position: absolute; z-index: -1; right: -1cqw; top: 38cqw; width: 2cqw; height: 27cqw; border-radius: 1cqw; background: #59655f; box-shadow: 0 37cqw 0 -0.01px #59655f; clip-path: inset(0 0 -60cqw 0); }
+.phone .hole::after { content: ''; position: absolute; left: 50%; top: 7.8cqw; width: 4.4cqw; height: 4.4cqw; margin-left: -2.2cqw; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #33454f 0 16%, #0a0e10 42%); }
+.laptop { padding-bottom: 0; }
+.laptop .shell { margin: 0 5.5cqw; padding: 1.5cqw 1.5cqw 1.7cqw; border-radius: 2.4cqw 2.4cqw 0 0; background: #070a0a; box-shadow: inset 0 0 0 0.22cqw #6d7a74, 0 40px 70px -20px #000; }
+.laptop img { border-radius: 0.8cqw 0.8cqw 0 0; }
+.laptop .shell::before { content: ''; position: absolute; left: 50%; top: 0.5cqw; width: 0.55cqw; height: 0.55cqw; margin-left: -0.27cqw; border-radius: 50%; background: #2c3b42; }
+.laptop::after { content: ''; display: block; height: 2.5cqw; border-radius: 0.3cqw 0.3cqw 2.4cqw 2.4cqw; background: radial-gradient(8cqw 1.1cqw at 50% 0, #1a2220 98%, transparent) , linear-gradient(#8b9891, #4a5550 30%, #232b29); box-shadow: 0 26px 40px -14px #000; }
 .tale-next { display: grid; grid-template-columns: 72px 1fr; gap: 0 22px; align-items: center; padding: 44px var(--pad) 54px; background: var(--soil); color: var(--silk); text-decoration: none; }
 .tale-next img { grid-row: 1 / 3; }
 .tale-next span { align-self: end; color: var(--dim); }
@@ -347,7 +362,7 @@ footer nav svg { width: 18px; height: 18px; }
   .lead { grid-template-columns: 1fr; }
   .tale, .tale:nth-of-type(even) { grid-template-columns: 1fr; gap: 22px; }
   .tale:nth-of-type(even) .tale-art { order: 0; }
-  .tale-art img { width: 42%; border-radius: 16px; }
+  .tale-art .device { width: 44%; }
   .silks li, .silks li > div { grid-template-columns: 1fr; grid-column: auto; gap: 3px; }
   .silks li { padding: 40px 0 30px; }
   .silks li:first-child { padding-top: 0; }
@@ -374,9 +389,9 @@ footer nav svg { width: 18px; height: 18px; }
   .tale-body section { grid-template-columns: 1fr; }
   .tale-body h2 { padding: 0; }
   .shots:not(.wide .shots) { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 30px; }
-  .shots:not(.wide .shots) img { width: 62%; flex: none; scroll-snap-align: center; translate: none; }
+  .shots:not(.wide .shots) .device { width: 62%; flex: none; scroll-snap-align: center; translate: none; }
   .wide .shots { grid-template-columns: 1fr; }
-  .wide .shots img:first-child { grid-column: auto; }
+  .wide .shots .device:first-child { grid-column: auto; }
   .dials { grid-template-columns: 1fr 1fr; }
   .shop-notes { grid-template-columns: 1fr; }
   .strand { grid-template-columns: 1fr; gap: 8px; }
@@ -403,8 +418,8 @@ footer nav svg { width: 18px; height: 18px; }
       animation: lit linear both; animation-timeline: var(--seen); animation-range: entry 10% cover 40%;
     }
     @keyframes lit { to { background-position: 0 0; } }
-    .tale-art img { animation: surface linear both; animation-timeline: var(--seen); animation-range: entry 0% cover 48%; }
-    .tale-art img + img { --deep: 170px; }
+    .tale-art .device { animation: surface linear both; animation-timeline: var(--seen); animation-range: entry 0% cover 48%; }
+    .tale-art .device + .device { --deep: 170px; }
     @keyframes surface { from { translate: 0 var(--deep, 90px); filter: brightness(0.12); } }
     .tale-art::before { animation: glow linear both; animation-timeline: var(--seen); animation-range: cover 12% cover 50%; }
     @keyframes glow { from { opacity: 0; } }

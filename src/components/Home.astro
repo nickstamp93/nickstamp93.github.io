@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import Device from './Device.astro';
 import { flags } from '../data/flags';
 import { groups, projects, type Lang } from '../data/projects';
 import { badges, mark } from '../data/stores';
@@ -48,7 +49,7 @@ const person = {
         <header>
           <a class="name" href="#top">Nick <span>Stampoulis</span></a>
           <nav aria-label={lang === 'el' ? 'Ενότητες' : 'Sections'}>
-            <a href="#list">{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#bugs">{t.nav.bugs}</a><a href="#contact">{t.nav.contact}</a>
+            <a href="#list">{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#contact">{t.nav.contact}</a>
           </nav>
           <div class="switches">
             <button type="button" id="sound" aria-pressed="false">{t.sound}</button>
@@ -98,15 +99,15 @@ const person = {
           <article class:list={['tale', { wide: s.wide }]}>
             <a class="tale-art" href={path(lang, `work/${s.id}/`)} tabindex="-1" aria-hidden="true" style={`--bg:${s.art ?? p.bg}`}>
               {s.shots.slice(0, s.wide ? 1 : 2).map((shot) => (
-                <img src={`/shots/${shot.src}.webp`} alt="" loading="lazy" width={s.wide ? 1400 : 540} height={s.wide ? 788 : 1180} />
+                <Device shot={shot} story={s} />
               ))}
             </a>
             <div class="tale-text">
               <p class="tale-name"><img src={`/icons/${p.id}.webp`} alt="" width="34" height="34" style={`background:${p.bg}`} />{p.name}</p>
               <h3><a href={path(lang, `work/${s.id}/`)}>{s.title[lang]}</a></h3>
               <p>{s.problem[lang]}</p>
-              <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel[lang]}</p>
-              {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{s.live === 'fuel' ? t.liveFuel : t.liveKino}</span></p>}
+              {s.stat && <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel?.[lang]}</p>}
+              {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{t.liveKino}</span></p>}
               <p class="stores" set:html={badges(p, lang)} />
               <a class="go" href={path(lang, `work/${s.id}/`)}>{t.readStory}<span class="sr">: {p.name}</span></a>
             </div>

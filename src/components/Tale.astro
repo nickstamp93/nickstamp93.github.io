@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import Device from './Device.astro';
 import { projects, type Lang } from '../data/projects';
 import { badges } from '../data/stores';
 import { stories } from '../data/stories';
@@ -24,15 +25,15 @@ const p = projects.find((x) => x.id === id)!, np = projects.find((x) => x.id ===
       <div class="tale-title">
         <p>{p.name}</p>
         <h1>{s.title[lang]}</h1>
-        <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel[lang]}</p>
-        {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{s.live === 'fuel' ? t.liveFuel : t.liveKino}</span></p>}
+        {s.stat && <p class="stat"><b>{s.stat[lang]}</b> {s.statLabel?.[lang]}</p>}
+        {s.live && <p class="live" data-live={s.live} hidden><b></b> <span>{t.liveKino}</span></p>}
       </div>
     </header>
 
     <div class="tale-body" data-veil="0.78">
       <section><h2>{t.story.problem}</h2><p>{s.problem[lang]}</p></section>
       <div class="shots" role="group" aria-label={`${lang === 'el' ? 'Οθόνες από' : 'Screens from'} ${p.name}`} tabindex="0">
-        {s.shots.map((shot) => <img src={`/shots/${shot.src}.webp`} alt={shot.alt[lang]} loading="lazy" width={s.wide ? 1400 : 540} height={s.wide ? 788 : 1180} />)}
+        {s.shots.map((shot) => <Device shot={shot} story={s} alt={shot.alt[lang]} />)}
       </div>
       <section><h2>{t.story.built}</h2><ul>{s.built[lang].map((b) => <li>{b}</li>)}</ul></section>
       <section>

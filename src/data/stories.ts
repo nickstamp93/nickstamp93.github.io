@@ -3,15 +3,19 @@ import type { Text } from './projects';
 export interface Story {
   id: string;
   title: Text;
-  stat: Text;
-  statLabel: Text;
+  stat?: Text;
+  statLabel?: Text;
   /** Filled with a live figure when one is available. */
-  live?: 'fuel' | 'kino';
+  live?: 'kino';
   problem: Text;
   built: Text<string[]>;
   result: Text;
   shots: { src: string; alt: Text }[];
   wide?: boolean;
+  /** The screenshots already show their phone's camera, or have a title where one would go. */
+  ownTop?: boolean;
+  /** Height of the screenshots at 540 wide, when it isn't 1236. */
+  tall?: number;
   /** Backdrop for the screenshots, when the icon's own colour is too pale. */
   art?: string;
 }
@@ -19,7 +23,7 @@ export interface Story {
 /** In the order they appear on the home page. */
 export const stories: Story[] = [
   {
-    id: 'tv-mexico',
+    id: 'tv-mexico', ownTop: true, tall: 1165,
     title: { en: 'One app, many countries', el: 'Μία εφαρμογή, πολλές χώρες' },
     stat: { en: '500K+', el: '500K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
@@ -50,7 +54,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    id: 'greek-tv-radio',
+    id: 'greek-tv-radio', ownTop: true, tall: 1171,
     title: { en: 'From your pocket to the sofa', el: 'Από την τσέπη στον καναπέ' },
     stat: { en: '100K+', el: '100K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
@@ -115,9 +119,6 @@ export const stories: Story[] = [
     id: 'efuel',
     art: '#0a7a74',
     title: { en: 'The cheapest litre near you', el: 'Το φθηνότερο λίτρο κοντά σου' },
-    stat: { en: '69', el: '69' },
-    statLabel: { en: 'cities in the national price bulletin', el: 'πόλεις στο εθνικό δελτίο τιμών' },
-    live: 'fuel',
     problem: {
       en: 'Two stations a minute apart can charge very different prices. The numbers are public, but they are no help if you can’t compare them when the tank is low.',
       el: 'Δύο πρατήρια σε απόσταση ενός λεπτού μπορεί να έχουν πολύ διαφορετικές τιμές. Οι αριθμοί είναι δημόσιοι, αλλά δεν βοηθούν αν δεν μπορείς να τους συγκρίνεις όταν ανάβει το λαμπάκι.',

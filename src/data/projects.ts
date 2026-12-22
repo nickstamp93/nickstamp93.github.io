@@ -40,7 +40,7 @@ const web = (host: string): Link => ({ store: 'web', label: host, href: `https:/
 
 export const projects: Project[] = [
   {
-    id: 'greek-tv-radio', name: 'Greek TV & Radio', group: 'tv', flagship: true, bg: '#00cf9b', at: [-46, 0.6], phone: [0.62, -0.33],
+    id: 'greek-tv-radio', name: 'Greek TV & Radio', group: 'tv', flagship: true, bg: '#00cf9b', at: [-46, 0.6], phone: [0.5, -0.34],
     blurb: {
       en: 'Live Greek television, radio and a full TV guide, on phones, tablets and Android TV.',
       el: 'Ζωντανή ελληνική τηλεόραση, ραδιόφωνο και πλήρες πρόγραμμα, σε κινητό, tablet και Android TV.',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
     links: [play('com.nickstamp.tvradio_gr'), web('greektvapp.gr')],
   },
   {
-    id: 'tv-mexico', name: 'TV Mexico HD Lite', group: 'tv', flagship: true, bg: '#3a8f3c', at: [36, 0.6], phone: [0.6, 0.36],
+    id: 'tv-mexico', name: 'TV Mexico HD Lite', group: 'tv', flagship: true, bg: '#3a8f3c', at: [36, 0.6], phone: [0.62, 0.36],
     blurb: {
       en: 'Live Mexican television in a small, fast app. The most installed thing I have made.',
       el: 'Ζωντανή μεξικάνικη τηλεόραση σε μια μικρή, γρήγορη εφαρμογή. Η πιο δημοφιλής που έχω φτιάξει.',
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     links: [play('com.nickstamp.mexicotv'), web('mexicotv.live')],
   },
   {
-    id: 'greek-tv-lite', name: 'Greek TV Lite', group: 'tv', bg: '#1a77d6', at: [-62, 0.95], phone: [0.56, -0.64],
+    id: 'greek-tv-lite', name: 'Greek TV Lite', group: 'tv', bg: '#1a77d6', at: [-62, 0.95], phone: [0.34, -0.74],
     blurb: {
       en: 'Greek channels and the TV guide, stripped down so it opens fast.',
       el: 'Ελληνικά κανάλια και πρόγραμμα, χωρίς τίποτα περιττό, για να ανοίγει αμέσως.',
@@ -86,6 +86,18 @@ export const projects: Project[] = [
       el: ['Kotlin Multiplatform, Compose Multiplatform'],
     },
     links: [ios('6743926010')],
+  },
+  {
+    id: 'greektv-live', name: 'greektv.live', group: 'tv', bg: '#8cc4f2', at: [-36, 0.95], phone: [0.88, -0.56],
+    blurb: {
+      en: 'Greek television live in the browser, with the full TV guide and a place to keep your favourite channels.',
+      el: 'Ελληνική τηλεόραση ζωντανά στον browser, με πλήρες πρόγραμμα και τα αγαπημένα σου κανάλια μαζεμένα.',
+    },
+    facts: {
+      en: ['Next.js, TypeScript'],
+      el: ['Next.js, TypeScript'],
+    },
+    links: [{ store: 'web', label: 'greektv.live', href: 'https://www.greektv.live/tv' }],
   },
   {
     id: 'tvwatch', name: 'TvWatch', group: 'tv', bg: '#f3ecfb', at: [-17, 0.93], phone: [0.9, -0.09],
@@ -112,7 +124,7 @@ export const projects: Project[] = [
     links: [web('romaniatv.app')],
   },
   {
-    id: 'efuel', name: 'efuel.gr', group: 'greece', flagship: true, bg: '#e9eef2', at: [96, 0.6], phone: [-0.06, 0.47],
+    id: 'efuel', name: 'efuel.gr', group: 'greece', flagship: true, bg: '#e9eef2', at: [96, 0.6], phone: [-0.14, 0.47],
     blurb: {
       en: 'Fuel prices across Greece, by city and by station, with electric chargers alongside.',
       el: 'Τιμές καυσίμων σε όλη την Ελλάδα, ανά πόλη και πρατήριο, μαζί με φορτιστές για ηλεκτρικά.',
@@ -124,7 +136,7 @@ export const projects: Project[] = [
     links: [web('efuel.gr'), play('com.nickstamp.efuel'), ios('6826522431')],
   },
   {
-    id: 'efimereuon', name: 'Efimereuon', group: 'greece', bg: '#00525c', at: [66, 0.86], phone: [0.3, 0.8],
+    id: 'efimereuon', name: 'Efimereuon', group: 'greece', bg: '#00525c', at: [66, 0.86], phone: [0.14, 0.9],
     blurb: {
       en: 'Which pharmacies and hospitals are on duty right now, and how to reach them.',
       el: 'Ποια φαρμακεία και νοσοκομεία εφημερεύουν τώρα, και πώς θα πας.',
@@ -136,7 +148,7 @@ export const projects: Project[] = [
     links: [web('efimereuon.gr'), play('com.nickstamp.efimereuon'), ios('6826514208')],
   },
   {
-    id: 'fylladia', name: 'efylladia', group: 'greece', bg: '#009a86', at: [92, 0.98], phone: [-0.2, 0.87],
+    id: 'fylladia', name: 'efylladia', group: 'greece', bg: '#009a86', at: [92, 0.98], phone: [-0.36, 0.86],
     blurb: {
       en: 'Supermarket leaflets and offers, all in one place.',
       el: 'Φυλλάδια και προσφορές σούπερ μάρκετ, όλα σε ένα μέρος.',
@@ -172,7 +184,7 @@ export const projects: Project[] = [
     links: [play('kinoapp.nickstamp.com.kinoapp'), ios('6826540251')],
   },
   {
-    id: 'lucky-play', name: 'Lucky Play', group: 'lotteries', bg: '#532da6', at: [157, 0.92], phone: [-0.78, 0.27],
+    id: 'lucky-play', name: 'Lucky Play', group: 'lotteries', bg: '#532da6', at: [157, 0.92], phone: [-0.78, 0.31],
     blurb: {
       en: 'All the Greek lotteries together, with results, statistics, prize tables and your own slips.',
       el: 'Όλες οι ελληνικές κληρώσεις μαζί, με αποτελέσματα, στατιστικά, πίνακες κερδών και τα δικά σου δελτία.',
@@ -220,7 +232,7 @@ export const projects: Project[] = [
     links: [web('roomfold.app')],
   },
   {
-    id: 'storage-ritual', name: 'Storage Ritual', group: 'tools', bg: '#22404e', at: [257, 0.95], phone: [-0.16, -0.87],
+    id: 'storage-ritual', name: 'Storage Ritual', group: 'tools', bg: '#22404e', at: [257, 0.95], phone: [-0.3, -0.9],
     blurb: {
       en: 'A careful Mac utility that shows developers what is eating their disk before it cleans anything.',
       el: 'Ένα προσεκτικό εργαλείο για Mac που δείχνει στους developers τι τρώει τον δίσκο τους πριν καθαρίσει οτιδήποτε.',
