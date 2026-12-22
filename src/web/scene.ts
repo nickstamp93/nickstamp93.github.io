@@ -6,7 +6,7 @@ import { read } from './collection';
 import { seeded } from './silk';
 
 const scene = document.querySelector<HTMLElement>('#scene')!;
-const canvas = scene.querySelector('canvas')!, ctx = canvas.getContext('2d')!;
+const canvas = scene.querySelector<HTMLCanvasElement>('.air')!, ctx = canvas.getContext('2d')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const touch = matchMedia('(hover: none)').matches;
@@ -32,6 +32,36 @@ export function moon(x: number, y: number, r: number, light: number, walked: num
   set('--plate-y', Math.max(innerHeight * 0.3, y - gone * 0.2), 'px'); set('--in', walked, '', 3); set('--lift', gone, 'px', 0);
 }
 const steered = !!document.querySelector('#stage');
+
+/*
+ * The layers are stretched well past their own size and change scale as you scroll. Left as images, the browser redraws
+ * them at screen size, tile by tile, on every frame, and a tile that comes late blinks. As a canvas each one is a single
+ * picture that the graphics chip only has to move.
+ */
+for (const img of scene.querySelectorAll('img')) {
+  const swap = async () => {
+    await img.decode();
+    // The swap must not cut the fade-in short, or start it again.
+    await Promise.all(img.getAnimations().map((a) => a.finished));
+    const c = document.createElement('canvas');
+    c.className = img.className; c.width = img.naturalWidth; c.height = img.naturalHeight; c.style.animation = 'none';
+    c.getContext('2d')!.drawImage(img, 0, 0);
+    // An image taken out of its <picture> goes and fetches the desktop file, so the two leave together.
+    const whole = img.closest('picture') ?? img;
+    // One frame with both, so there is never one with neither.
+    whole.after(c); requestAnimationFrame(() => requestAnimationFrame(() => whole.remove()));
+  };
+  // If anything goes wrong the image simply stays.
+  swap().catch(() => {});
+}
+/** Soft round light and shade, painted once and stretched. */
+function paint(where: string, stops: [at: number, color: string][], beyond = 'transparent') {
+  const c = scene.querySelector<HTMLCanvasElement>(where)!, g = c.getContext('2d')!, r = c.width / 2, fill = g.createRadialGradient(r, r, 0, r, r, r);
+  for (const [at, color] of [...stops, [1, beyond] as const]) fill.addColorStop(at, color);
+  g.fillStyle = fill; g.fillRect(0, 0, c.width, c.height);
+}
+paint('.halo', [[0, 'rgb(214 206 172 / 0.42)'], [0.38, 'rgb(214 206 172 / 0.42)'], [0.6, 'rgb(176 180 152 / 0.16)']], 'rgb(176 180 152 / 0)');
+paint('.gloom', [[0, 'rgb(3 7 7 / 0)'], [24 / 156, 'rgb(3 7 7 / 0)'], [44 / 156, 'rgb(3 7 7 / 0.5)'], [78 / 156, 'rgb(3 7 7 / 0.86)']], 'rgb(3 7 7 / 0.86)');
 
 /* Dust in the light. */
 const speck = document.createElement('canvas');

@@ -6,13 +6,13 @@ const { eager = true } = Astro.props;
 
 <div id="scene" class="scene" aria-hidden="true">
   <picture><source media="(max-width: 759px)" srcset="/scene/forest-s.webp" /><img class="plate" src="/scene/forest.webp" alt="" fetchpriority={eager ? 'high' : 'auto'} /></picture>
-  <div class="moon"><i></i><img src="/scene/moon.webp" alt="" /></div>
+  <div class="moon"><canvas class="halo" width="320" height="320"></canvas><img class="disc" src="/scene/moon.webp" alt="" /></div>
   <div class="fog far"></div>
   <picture><source media="(max-width: 759px)" srcset="/scene/trunks-s.webp" /><img class="trunks" src="/scene/trunks.webp" alt="" /></picture>
   <div class="fog near"></div>
   <picture><source media="(max-width: 759px)" srcset="/scene/boughs-s.webp" /><img class="boughs" src="/scene/boughs.webp" alt="" /></picture>
-  <div class="gloom"></div>
+  <canvas class="gloom" width="512" height="512"></canvas>
   <div class="veil"></div>
   <div class="lamp"></div>
-  <canvas></canvas>
+  <canvas class="air"></canvas>
 </div>

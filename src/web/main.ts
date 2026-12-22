@@ -51,6 +51,8 @@ let pointer: (Point & { at: number; touch: boolean }) | null = null;
 let drag: { node: number; x: number; y: number; moved: number } | null = null;
 let lastString = -1;
 let lit: GroupId | null = null, litAmount = 0, litDrawn: GroupId | null = null;
+/** The drop under a mouse that moved there. One that merely slid under a resting mouse while scrolling doesn't count. */
+let hovered: Drop | null = null;
 let selected: Drop | null = null, opener: HTMLElement | null = null;
 let homeAt = Infinity;
 
@@ -64,8 +66,7 @@ for (const project of projects) {
   const button = dropLayer.querySelector<HTMLButtonElement>(`[data-id="${project.id}"]`)!;
   const drop: Drop = { project, node: 0, r: 20, button, art: null, grown: 0, swell: 0 };
   drops.push(drop);
-  button.addEventListener('pointerenter', () => touch(drop));
-  button.addEventListener('pointerleave', () => { if (!selected) lit = null; });
+  button.addEventListener('pointerleave', () => { if (hovered === drop) hovered = null; if (!selected) lit = null; });
   button.addEventListener('focus', () => touch(drop));
   button.addEventListener('blur', () => { if (!selected) lit = null; });
   button.addEventListener('click', () => select(drop));
@@ -238,8 +239,12 @@ function fill(p: Project) {
   }));
 }
 
+let mouse = { x: -1, y: -1 };
 window.addEventListener('pointermove', (e) => {
   if (!silk) return;
+  const moved = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) >= 1; mouse = { x: e.clientX, y: e.clientY };
+  const over = moved && !drag && drops.find((d) => d.button.contains(e.target as Node));
+  if (over && over !== hovered && over.grown > 0.9) { hovered = over; touch(over); }
   const now = local(e), before = pointer;
   pointer = { ...now, at: time, touch: e.pointerType === 'touch' };
   if (drag) {
@@ -320,7 +325,7 @@ function frame(dt: number) {
   for (const d of drops) {
     d.grown = ramp(scroll, 0.26 + (d.node % 7) * 0.014, 0.46 + (d.node % 7) * 0.014);
     silk.weight[d.node] = calm.matches ? 0 : d.grown * d.r * 130;
-    const want = d === selected ? 0.16 : d.button.matches(':hover, :focus-visible') ? 0.1 : 0;
+    const want = d === selected ? 0.16 : d === hovered || d.button.matches(':focus-visible') ? 0.1 : 0;
     d.swell += (want - d.swell) * Math.min(1, dt * 12);
   }
   if (lit) litDrawn = lit;
