@@ -8,8 +8,8 @@ export const path = (lang: Lang, to = '') => (lang === 'el' ? `/el/${to}` : `/${
 
 const en = {
   title: 'Nick Stampoulis, Android and multiplatform engineer',
-  description: 'Nick Stampoulis is a senior Android engineer in Thessaloniki, Greece. His own TV, lottery and everyday-Greece apps have passed 850,000 installs on Google Play.',
-  intro: 'I’m Nick, a senior Android engineer in Thessaloniki. My own apps have passed 850,000 installs on Google Play.',
+  description: 'Nick Stampoulis is a senior Android engineer. His own TV, lottery and everyday-Greece apps have over a million installs and around 400,000 active users.',
+  intro: 'I’m Nick, a senior Android engineer. My own apps have over a million installs and around 400,000 active users.',
   seeProjects: 'See the projects', emailMe: 'Email me',
   nudgeMouse: 'Go on, pull a thread.', nudgeThumb: 'Go on, tap a thread.',
   sound: 'Sound', noSpiders: 'No spiders', nav: { stories: 'Work', about: 'About', contact: 'Contact' },
@@ -54,8 +54,8 @@ const en = {
 
 const el: typeof en = {
   title: 'Νίκος Σταμπουλής, Android και multiplatform engineer',
-  description: 'Ο Νίκος Σταμπουλής είναι senior Android engineer στη Θεσσαλονίκη. Οι δικές του εφαρμογές έχουν ξεπεράσει τις 850.000 εγκαταστάσεις στο Google Play.',
-  intro: 'Είμαι ο Νίκος, senior Android engineer στη Θεσσαλονίκη. Οι δικές μου εφαρμογές έχουν ξεπεράσει τις 850.000 εγκαταστάσεις στο Google Play.',
+  description: 'Ο Νίκος Σταμπουλής είναι senior Android engineer. Οι δικές του εφαρμογές έχουν πάνω από ένα εκατομμύριο εγκαταστάσεις και περίπου 400.000 ενεργούς χρήστες.',
+  intro: 'Είμαι ο Νίκος, senior Android engineer. Οι δικές μου εφαρμογές έχουν πάνω από ένα εκατομμύριο εγκαταστάσεις και περίπου 400.000 ενεργούς χρήστες.',
   seeProjects: 'Δες τα έργα', emailMe: 'Στείλε μου email',
   nudgeMouse: 'Έλα, τράβα μια κλωστή.', nudgeThumb: 'Έλα, άγγιξε μια κλωστή.',
   sound: 'Ήχος', noSpiders: 'Χωρίς αράχνες', nav: { stories: 'Έργα', about: 'Για μένα', contact: 'Επικοινωνία' },
@@ -120,11 +120,11 @@ export const silks: { kind: SilkKind; skill: Text; text: Text; apps: string[] }[
 ];
 
 export const steps: { when: Text; what: Text; where: Text }[] = [
-  { when: { en: '2026 to now', el: '2026 ως σήμερα' }, what: { en: 'Senior Android Engineer', el: 'Senior Android Engineer' }, where: { en: 'Kaizen Gaming, Thessaloniki', el: 'Kaizen Gaming, Θεσσαλονίκη' } },
-  { when: { en: '2023 to 2026', el: '2023 ως 2026' }, what: { en: 'Android Engineer', el: 'Android Engineer' }, where: { en: 'Kaizen Gaming, Thessaloniki', el: 'Kaizen Gaming, Θεσσαλονίκη' } },
+  { when: { en: '2026 to now', el: '2026 ως σήμερα' }, what: { en: 'Senior Android Engineer', el: 'Senior Android Engineer' }, where: { en: 'Kaizen Gaming', el: 'Kaizen Gaming' } },
+  { when: { en: '2023 to 2026', el: '2023 ως 2026' }, what: { en: 'Android Engineer', el: 'Android Engineer' }, where: { en: 'Kaizen Gaming', el: 'Kaizen Gaming' } },
   { when: { en: '2018 to 2023', el: '2018 ως 2023' }, what: { en: 'Android Developer', el: 'Android Developer' }, where: { en: 'Car.gr', el: 'Car.gr' } },
   { when: { en: '2013 to now', el: '2013 ως σήμερα' }, what: { en: 'My own apps', el: 'Οι δικές μου εφαρμογές' }, where: { en: 'Self-employed. Everything on this web started here.', el: 'Ελεύθερος επαγγελματίας. Όλα όσα βλέπεις στον ιστό ξεκίνησαν από εδώ.' } },
-  { when: { en: '2011 to 2016', el: '2011 ως 2016' }, what: { en: 'Computer Science', el: 'Πληροφορική' }, where: { en: 'Aristotle University of Thessaloniki, and its basketball team', el: 'Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης, και η ομάδα μπάσκετ του' } },
+  { when: { en: '2011 to 2016', el: '2011 ως 2016' }, what: { en: 'Computer Science', el: 'Πληροφορική' }, where: { en: 'Aristotle University, and its basketball team', el: 'Αριστοτέλειο Πανεπιστήμιο, και η ομάδα μπάσκετ του' } },
 ];
 
 export type BugId = 'null' | 'offbyone' | 'race' | 'leak' | 'heisen';

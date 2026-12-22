@@ -16,8 +16,8 @@ const told = new Set(stories.map((s) => s.id));
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Nick Stampoulis', alternateName: 'Νίκος Σταμπουλής',
   jobTitle: 'Senior Android Engineer', url: Astro.site?.href, image: new URL('/nick.webp', Astro.site).href, worksFor: { '@type': 'Organization', name: 'Kaizen Gaming' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Aristotle University of Thessaloniki' },
-  address: { '@type': 'PostalAddress', addressLocality: 'Thessaloniki', addressCountry: 'GR' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Aristotle University', url: 'https://www.auth.gr/' },
+  address: { '@type': 'PostalAddress', addressCountry: 'GR' },
   sameAs: ['https://github.com/nickstamp93', 'https://www.linkedin.com/in/nstampoulis/'],
 };
 ---
@@ -157,7 +157,7 @@ const person = {
       <div class="path-body">
         <figure class="me">
           <div><img src="/nick.webp" alt="" width="400" height="500" loading="lazy" /></div>
-          <figcaption><b>{lang === 'el' ? person.alternateName : person.name}</b> {lang === 'el' ? 'Θεσσαλονίκη' : 'Thessaloniki'}</figcaption>
+          <figcaption><b>{lang === 'el' ? person.alternateName : person.name}</b></figcaption>
         </figure>
         <ol>{steps.map((s) => <li><span>{s.when[lang]}</span><div><h3>{s.what[lang]}</h3><p>{s.where[lang]}</p></div></li>)}</ol>
       </div>
