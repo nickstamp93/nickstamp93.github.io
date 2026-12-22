@@ -73,7 +73,9 @@ export class Visitors {
 
   step(dt: number, silk: Silk, open: boolean, pointer: Point | null, blocked: (x: number, y: number) => boolean, still: boolean) {
     this.wait -= dt;
-    if (open && this.wait < 0 && this.all.length === 0) { this.invite(silk, blocked, still); this.wait = 4 + Math.random() * 3; }
+    // A parcel still fading, or one flying off, doesn't hold up the next.
+    const busy = this.all.some((v) => v.state === 'in' || v.state === 'stuck');
+    if (open && this.wait < 0 && !busy) { this.invite(silk, blocked, still); this.wait = 4 + Math.random() * 3; }
     const prey = this.all.filter((v) => v.hunted && v.state === 'stuck')
       .sort((a, b) => Math.hypot(a.x - this.spider.pos.x, a.y - this.spider.pos.y) - Math.hypot(b.x - this.spider.pos.x, b.y - this.spider.pos.y))[0];
     if (prey) {
@@ -117,7 +119,7 @@ export class Visitors {
         v.t += dt; v.x += (v.to.x - v.from.x) * dt; v.y += (v.to.y - v.from.y) * dt - 120 * dt * v.t; v.alpha -= dt * 0.7;
       }
       if (v.state === 'in' || v.state === 'out') v.turn = Math.atan2(v.y - py, v.x - px);
-      if (v.id === 'heisen' && v.state !== 'wrapped') {
+      if (v.id === 'heisen' && (v.state === 'in' || v.state === 'stuck')) {
         const seen = pointer && Math.hypot(pointer.x - v.x, pointer.y - v.y) < 120;
         v.alpha += ((seen ? 0.04 : 1) - v.alpha) * Math.min(1, dt * 9);
       }
