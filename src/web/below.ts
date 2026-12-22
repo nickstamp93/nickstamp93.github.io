@@ -2,7 +2,7 @@
 import type { BugId, SilkKind } from '../data/copy';
 import { flags } from '../data/flags';
 import { drawBug } from './bugs';
-import { caught, golden, onCatch } from './collection';
+import { caught, allCaught, onCatch } from './collection';
 import './guests';
 import { showLive } from './live';
 import { calm, clamp, fit, player, yarn } from './player';
@@ -51,7 +51,7 @@ onCatch(() => {
     const count = li.querySelector<HTMLElement>('.count')!;
     count.textContent = n ? `${n} ${count.dataset.some}` : count.dataset.none!;
   }
-  $('#gold').hidden = !golden();
+  $('#all').hidden = !allCaught();
 });
 
 if (flags.nightShift) $('#shift').addEventListener('click', () => void import('./night').then((n) => n.openNight()));
@@ -66,7 +66,7 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
   her.size = 0.72;
   const wake = player(canvas, (dt) => {
     const { w, h, ctx } = fit(canvas); s.len = w; s.y = h / 2; s.step(dt);
-    her.still = calm.matches; her.yarn = yarn();
+    her.still = calm.matches; her.yarn = yarn(); her.green = allCaught();
     if (!placed) { placed = true; her.moveTo(s, { x: calm.matches ? w * 0.7 : w + 60, y: s.y }); her.go(w * 0.7, s.y); }
     her.walk(dt, Math.PI); her.update(dt);
     drawStrand(ctx, s, 'drag', '#f0431f'); her.draw(ctx);
@@ -87,7 +87,7 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
 {
   const link = $('#climber'), canvas = link.querySelector('canvas')!, her = new Spider(air, { x: 32, y: 34 });
   her.size = 0.5; her.heading = Math.PI / 2; her.plant();
-  const paint = () => { const { ctx } = fit(canvas); her.yarn = yarn(); her.draw(ctx); };
+  const paint = () => { const { ctx } = fit(canvas); her.yarn = yarn(); her.green = allCaught(); her.draw(ctx); };
   const place = () => {
     const page = document.documentElement, first = $('#list').offsetTop, room = page.scrollHeight - innerHeight - first;
     const u = clamp((scrollY - first) / (room || 1));
@@ -95,7 +95,7 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
     link.style.setProperty('--drop', `${Math.round(u * (innerHeight - 90))}px`);
   };
   addEventListener('scroll', place, { passive: true }); addEventListener('resize', () => { place(); paint(); }); addEventListener('yarn', paint);
-  place(); paint();
+  place(); onCatch(paint);
 }
 
 void showLive();

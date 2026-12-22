@@ -2,7 +2,7 @@ import { path } from '../data/copy';
 import { groups, projects, type GroupId, type Project } from '../data/projects';
 import { stories } from '../data/stories';
 import { badges } from '../data/stores';
-import { golden, kinds, lang, onCatch, read, write } from './collection';
+import { allCaught, kinds, lang, onCatch, read, write } from './collection';
 import { beadSprite, lens } from './dew';
 import { moon } from './scene';
 import { seeded, Silk, TURNS, type Point } from './silk';
@@ -40,7 +40,6 @@ interface Tether { el: HTMLElement; node: number; rest: number; life: number; sn
 
 let w = 0, h = 0, dpr = 1, compact = false;
 let silk: Silk, spider: Spider, visitors: Visitors;
-let gold = 0;
 let drops: Drop[] = [];
 let tethers: Tether[] = [];
 let beads: { a: number; b: number; t: number; r: number; hue: number }[] = [];
@@ -324,7 +323,6 @@ function frame(dt: number) {
     const want = d === selected ? 0.16 : d.button.matches(':hover, :focus-visible') ? 0.1 : 0;
     d.swell += (want - d.swell) * Math.min(1, dt * 12);
   }
-  gold += ((golden() ? 1 : 0) - gold) * Math.min(1, dt * 1.5);
   if (lit) litDrawn = lit;
   litAmount += ((lit ? 1 : 0) - litAmount) * Math.min(1, dt * 9);
 
@@ -418,8 +416,8 @@ function draw() {
   const guys = new Path2D();
   for (const c of silk.corners) { guys.moveTo(c.knot.x, c.knot.y); guys.lineTo(c.far.x, c.far.y); }
 
-  const base = mix(0.27, 0.42, dawn) + gold * 0.34;
-  const tint = [mix(222, 255, gold), mix(228, 192, gold), mix(212, 84, gold)].map(Math.round).join();
+  const base = mix(0.27, 0.42, dawn);
+  const tint = '222,228,212';
   const reach = compact ? 190 : 330;
   const torch = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, reach);
   torch.addColorStop(0, `rgba(${tint},.95)`); torch.addColorStop(0.4, `rgba(${tint},.42)`); torch.addColorStop(1, `rgba(${tint},0)`);
@@ -556,6 +554,13 @@ addEventListener('resize', layout);
 document.addEventListener('visibilitychange', sync);
 addEventListener('night', sync);
 onCatch(() => { const t = $('#tally'); t.hidden = !kinds(); t.querySelector('b')!.textContent = String(kinds()); });
+// The fifth kind changes her. Whoever already has all five meets her green.
+onCatch(() => {
+  if (allCaught() && spider && !spider.green) spider.moult(() => {
+    if (!calm.matches) silk.strike(spider.pos.x, spider.pos.y, 0, 900, 90);
+    [2, 5, 9, 12].forEach((n, i) => sound.pluck(n, 0.9, 0.02 + i * 0.1));
+  });
+});
 // The last entry is the current one, and merely touching the edge of the screen is not being on it.
 new IntersectionObserver((all) => { visible = all[all.length - 1].intersectionRatio > 0; sync(); }, { threshold: [0, 0.01] }).observe(stage);
 // The headline moves when its typeface arrives, so tie the threads again.

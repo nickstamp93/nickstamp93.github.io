@@ -2,7 +2,7 @@
 import { bugs as kinds, type BugId } from '../data/copy';
 import { ask } from './api';
 import { drawBug, drawParcel } from './bugs';
-import { read, write } from './collection';
+import { allCaught, read, write } from './collection';
 import { calm, clamp, fit, player, yarn } from './player';
 import { seeded, type Footing, type Hold, type Point } from './silk';
 import { sound } from './sound';
@@ -98,7 +98,7 @@ function layout(w: number, h: number) {
 const wake = player(section, (dt) => {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   clock += dt; layout(w, h);
-  her.still = calm.matches; her.yarn = yarn();
+  her.still = calm.matches; her.yarn = yarn(); her.green = allCaught();
   if (!placed) { placed = true; her.moveTo(orb, orb.mid); }
 
   const prey = next(), goal = prey ? orb.spot(prey) : orb.mid;

@@ -1,7 +1,7 @@
 /** Night shift: sixty seconds of spinning threads and catching bugs. */
 import { bugs, copy, type BugId } from '../data/copy';
 import { drawBug, drawParcel } from './bugs';
-import { add, lang, read, say, write } from './collection';
+import { allCaught, add, lang, read, say, write } from './collection';
 import type { Footing, Hold, Point } from './silk';
 import { sound } from './sound';
 import { Spider } from './spider';
@@ -76,7 +76,7 @@ function start() {
   size();
   strands.threads = []; swarm = []; pops = []; got = {};
   silk = FULL; score = 0; streak = 0; lastCatch = -9; left = SHIFT; spawnIn = 0.2; from = null; eye = null;
-  spider.yarn = read<number>('no-spiders', 0) === 1;
+  spider.yarn = read<number>('no-spiders', 0) === 1; spider.green = allCaught();
   spider.still = false;
   spider.moveTo(strands, { x: w / 2, y: h * 0.42 });
   playing = true; panel.hidden = true;
@@ -363,7 +363,7 @@ export function openNight() {
   panel.hidden = false; playing = false; swarm = []; strands.threads = []; pops = []; score = 0; left = SHIFT; silk = FULL;
   dialog.showModal(); dispatchEvent(new Event('night'));
   size();
-  spider.yarn = read<number>('no-spiders', 0) === 1;
+  spider.yarn = read<number>('no-spiders', 0) === 1; spider.green = allCaught();
   spider.moveTo(strands, { x: w / 2, y: Math.max(90, h * 0.16) });
   go.focus({ preventScroll: true });
   running = true; before = performance.now(); requestAnimationFrame(loop);

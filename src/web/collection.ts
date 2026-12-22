@@ -17,7 +17,7 @@ const listeners: (() => void)[] = [];
 
 export const caught = (id: BugId) => tally[id] ?? 0;
 export const kinds = () => bugs.filter((b) => caught(b.id) > 0).length;
-export const golden = () => kinds() === bugs.length;
+export const allCaught = () => kinds() === bugs.length;
 export const onCatch = (f: () => void) => { listeners.push(f); f(); };
 
 export function say(text: string) {
@@ -36,7 +36,7 @@ export function add(id: BugId, quiet = false) {
   for (const f of listeners) f();
   if (!quiet) {
     const name = bugs.find((b) => b.id === id)!.name[lang];
-    say(first && golden() ? copy[lang].goldTitle : `${name}: ${kinds()}/${bugs.length} ${copy[lang].caughtOf}`);
+    say(first && allCaught() ? copy[lang].allTitle : `${name}: ${kinds()}/${bugs.length} ${copy[lang].caughtOf}`);
   }
   return first;
 }

@@ -1,10 +1,10 @@
-import { golden, read } from './collection';
+import { allCaught, read } from './collection';
 import { Silk } from './silk';
 import { sound } from './sound';
 import { Spider } from './spider';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
-if (!golden()) { $('#shop-open').hidden = true; $('#shop-locked').hidden = false; } else {
+if (!allCaught()) { $('#shop-open').hidden = true; $('#shop-locked').hidden = false; } else {
   const canvas = $<HTMLCanvasElement>('#bench'), ctx = canvas.getContext('2d')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const dial = (id: string) => Number($<HTMLInputElement>(`#dial-${id}`).value);
   let w = 0, h = 0, silk: Silk, spider: Spider, node = -1, time = 0, last = 0, seen = true;
@@ -27,7 +27,7 @@ if (!golden()) { $('#shop-open').hidden = true; $('#shop-locked').hidden = false
       spider.walk(dt, Math.PI / 2); silk.step(dt, time); spider.update(dt);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.translate(w / 2, h / 2);
       const { px, py, hub, n, m } = silk;
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,206,120,.62)'; ctx.beginPath();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(214,222,208,.55)'; ctx.beginPath();
       for (let i = 0; i < n; i++) { ctx.moveTo(px[hub], py[hub]); for (let j = 0; j <= m; j++) ctx.lineTo(px[silk.id(i, j)], py[silk.id(i, j)]); }
       for (const s of silk.spiral) { ctx.moveTo(px[s.a], py[s.a]); ctx.lineTo(px[s.b], py[s.b]); }
       ctx.stroke();
