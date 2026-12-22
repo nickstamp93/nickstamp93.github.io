@@ -15,6 +15,9 @@ export interface Footing {
   sway(x: number, y: number): Point;
 }
 
+/** A hole something tore. `at` is each thread's turn, 0 to 1, when she mends it. */
+export interface Hole { x: number; y: number; r: number; age: number; mended: number; cuts: { a: number; b: number; at: number; pulls: [number, number] }[] }
+
 const TAU = Math.PI * 2;
 const HOME = 32;
 const STEP = 1 / 120;
@@ -51,6 +54,9 @@ export class Silk implements Footing {
   private readonly near: Int16Array;
   private readonly pull: Float32Array;
   private readonly home: Float32Array;
+  readonly holes: Hole[] = [];
+  /** How much of each torn thread is back, 0 to 1. A thread that isn't in here is whole. */
+  private readonly torn = new Map<number, number>();
   private held = -1;
   private hx = 0; private hy = 0;
   private spare = 0;
@@ -193,6 +199,7 @@ export class Silk implements Footing {
   nearest(x: number, y: number) {
     let best = 0, d = Infinity;
     for (let k = 0; k < this.count; k++) {
+      if (this.torn.size && !this.attached(k)) continue;
       const ex = this.px[k] - x, ey = this.py[k] - y, e = ex * ex + ey * ey;
       if (e < d) { d = e; best = k; }
     }
@@ -205,7 +212,7 @@ export class Silk implements Footing {
     let best = { a: node, b: node, t: 0, distance: reach };
     for (let s = 0; s < 4; s++) {
       const q = this.near[node * 4 + s];
-      if (q < 0) continue;
+      if (q < 0 || this.whole(node, q) < 1) continue;
       const ax = this.px[node], ay = this.py[node], ux = this.px[q] - ax, uy = this.py[q] - ay;
       const t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1)));
       const distance = Math.hypot(ax + ux * t - x, ay + uy * t - y);
@@ -234,6 +241,52 @@ export class Silk implements Footing {
       const f = (1 - d / radius) ** 2;
       this.vx[k] += ix * f; this.vy[k] += iy * f;
     }
+  }
+
+  private key(a: number, b: number) { return Math.min(a, b) * this.count + Math.max(a, b); }
+
+  /** How much of the thread between two neighbours is there, 0 to 1. */
+  whole(a: number, b: number) { return this.torn.size ? this.torn.get(this.key(a, b)) ?? 1 : 1; }
+
+  /** Whether any thread still reaches this node. */
+  attached(k: number) {
+    if (k === this.hub) return true;
+    for (let s = k * 4; s < k * 4 + 4; s++) if (this.near[s] >= 0 && this.whole(k, this.near[s]) === 1) return true;
+    return false;
+  }
+
+  private slot(a: number, b: number) { for (let s = a * 4; s < a * 4 + 4; s++) if (this.near[s] === b) return s; return -1; }
+
+  /** Rips a hole. Radials that hold up one of the `keep` nodes nearby stay, so nothing is left hanging from thin air. */
+  tear(x: number, y: number, r: number, keep: number[]) {
+    const spared = new Set(keep.filter((k) => Math.hypot(this.rx[k] - x, this.ry[k] - y) < r + 40).map((k) => Math.floor(k / (this.m + 1))));
+    const hole: Hole = { x, y, r, age: 0, mended: 0, cuts: [] };
+    const cut = (a: number, b: number, reach: number) => {
+      const ex = (this.rx[a] + this.rx[b]) / 2 - x, ey = (this.ry[a] + this.ry[b]) / 2 - y, d = Math.hypot(ex, ey);
+      if (d > reach || this.torn.has(this.key(a, b))) return;
+      const p = this.slot(a, b), q = this.slot(b, a);
+      hole.cuts.push({ a, b, at: ((Math.atan2(ey, ex) + TAU) % TAU) / TAU, pulls: [this.pull[p], this.pull[q]] });
+      this.pull[p] = this.pull[q] = 0;
+      this.torn.set(this.key(a, b), 0);
+    };
+    for (const s of this.spiral) cut(s.a, s.b, r);
+    for (let i = 0; i < this.n; i++) if (!spared.has(i)) for (let j = 0; j < this.m - 1; j++) cut(this.id(i, j), this.id(i, j + 1), r * 0.66);
+    if (hole.cuts.length) this.holes.push(hole);
+  }
+
+  /** Lays a hole's threads again, a little more each call. True once it is closed. */
+  mend(hole: Hole, amount: number) {
+    hole.mended += amount;
+    hole.cuts = hole.cuts.filter((c) => {
+      const laid = Math.max(0, Math.min(1, (hole.mended - c.at * 0.85) / 0.15));
+      if (laid < 1 && hole.mended < 1) { this.torn.set(this.key(c.a, c.b), laid); return true; }
+      this.torn.delete(this.key(c.a, c.b));
+      this.pull[this.slot(c.a, c.b)] = c.pulls[0]; this.pull[this.slot(c.b, c.a)] = c.pulls[1];
+      return false;
+    });
+    if (hole.cuts.length) return false;
+    this.holes.splice(this.holes.indexOf(hole), 1);
+    return true;
   }
 
   grab(node: number, x: number, y: number) {

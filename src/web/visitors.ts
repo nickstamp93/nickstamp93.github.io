@@ -1,7 +1,7 @@
 /** Bugs that blunder into the front-page web while someone is reading. */
 import { bugs, type BugId } from '../data/copy';
 import { drawBug, drawParcel } from './bugs';
-import { add, caught } from './collection';
+import { caught } from './collection';
 import type { Hold, Point, Silk } from './silk';
 import type { Spider } from './spider';
 
@@ -16,7 +16,8 @@ const STAY = 11;
 export class Visitors {
   private all: Visitor[] = [];
   private wait = 5;
-  constructor(private spider: Spider, private strike: (x: number, y: number, force: number) => void, private pluck: (n: number) => void) {}
+  constructor(private spider: Spider, private strike: (x: number, y: number, force: number) => void, private pluck: (n: number) => void,
+    /** A leak was left too long. */ private burst: (x: number, y: number) => void, /** One was caught here. */ private got: (id: BugId, x: number, y: number) => void) {}
 
   get hunting() { return this.all.some((v) => v.hunted && v.state === 'stuck'); }
 
@@ -88,9 +89,9 @@ export class Visitors {
         if (v.kick < 0 && !still) { v.kick = 0.5 + Math.random() * 0.9; v.turn += (Math.random() - 0.5) * 0.9; this.strike(v.x, v.y, 70); }
         if (v === prey && Math.hypot(this.spider.pos.x - v.x, this.spider.pos.y - v.y) < 26) {
           v.state = 'wrapped'; v.t = 0; this.pluck(7);
-          if (!v.mate || v.mate.state === 'wrapped') add(v.id);
+          if (!v.mate || v.mate.state === 'wrapped') this.got(v.id, v.x, v.y);
         } else if (v.t > STAY && !v.hunted) {
-          if (v.id === 'leak') this.strike(v.x, v.y, 900);
+          if (v.id === 'leak') { this.strike(v.x, v.y, 900); this.burst(v.x, v.y); }
           this.leave(v);
         }
       } else if (v.state === 'wrapped') {

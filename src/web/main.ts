@@ -1,8 +1,8 @@
-import { path } from '../data/copy';
+import { bugs, copy, path } from '../data/copy';
 import { groups, projects, type GroupId, type Project } from '../data/projects';
 import { stories } from '../data/stories';
 import { badges } from '../data/stores';
-import { allCaught, kinds, lang, onCatch, read, write } from './collection';
+import { add, allCaught, kinds, lang, onCatch, read, say, write } from './collection';
 import { beadSprite, lens } from './dew';
 import { handoff, hangAt, SMALL, travels } from './handoff';
 import { moon } from './scene';
@@ -95,7 +95,10 @@ function layout() {
   spider.plant();
   visitors ??= new Visitors(spider, (x, y, f) => {
     if (!calm.matches) silk.strike(x, y, (Math.random() - 0.5) * f, (Math.random() - 0.3) * f, 60);
-  }, (n) => sound.pluck(n, 0.6));
+  }, (n) => sound.pluck(n, 0.6), rip, (id, x, y) => {
+    add(id, false, onScreen(x, y));
+    if (!calm.matches) $('#tally').animate([{ scale: 1 }, { scale: 1.3, background: '#b92a0e', color: '#fff' }, { scale: 1 }], { duration: 900, easing: 'ease-out' });
+  });
   visitors.clear();
 
   const taken = new Set<number>();
@@ -197,6 +200,36 @@ function blocked(x: number, y: number) {
   if (scroll < 0.25 && (low ? sy > h * 0.55 : sx < w * 0.46)) return true;
   if (Math.hypot(x, y) < 80) return true;
   return drops.some((d) => d.grown > 0.1 && Math.hypot(silk.rx[d.node] - x, silk.ry[d.node] - y) < d.r + 34);
+}
+
+/** Where a spot on the web is in the window right now. */
+function onScreen(x: number, y: number): Point {
+  const b = stage.getBoundingClientRect();
+  return { x: b.left + cam.x + x * cam.s, y: b.top + cam.y + y * cam.s };
+}
+
+/* ---------- damage, and putting it right ---------- */
+
+/** A leak that was left to grow takes a piece of the web with it. */
+function rip(x: number, y: number) {
+  silk.tear(x, y, clamp(silk.height * 0.25, 56, 100), [...drops.map((d) => d.node), ...tethers.map((t) => t.node)]);
+  [1, 0].forEach((n, i) => sound.pluck(n, 1, i * 0.12));
+  say(copy[lang].webTorn, onScreen(x, y), bugs.find((b) => b.id === 'leak')!.name[lang]);
+}
+
+/** Leaves the hole on show for a while, then circles it laying the threads again, unless something else needs her. */
+function repair(dt: number) {
+  for (const hole of silk.holes) hole.age += dt;
+  const hole = silk.holes[0];
+  if (!hole || hole.age < 6 || homeAt < Infinity || visitors.hunting || selected || route || drag || handoff.away) return;
+  const a = hole.mended * Math.PI * 2, r = calm.matches ? 0 : hole.r * 0.7;
+  const x = hole.x + Math.cos(a) * r, y = hole.y + Math.sin(a) * r;
+  spider.go(x, y);
+  if (Math.hypot(x - spider.pos.x, y - spider.pos.y) > 34) return;
+  const before = Math.floor(hole.mended * 8);
+  const done = silk.mend(hole, dt / 3.4);
+  if (Math.floor(hole.mended * 8) > before) sound.pluck(4 + before, 0.5);
+  if (done) homeAt = time + 0.8;
 }
 
 /* ---------- touching the web ---------- */
@@ -367,6 +400,7 @@ function frame(dt: number) {
     if (visitors.hunting && route === 'home') route = null;
     if (hunted && !visitors.hunting) homeAt = time + 1.6;
     if (homeAt < time) { homeAt = Infinity; spider.go(0, 0); }
+    repair(dt);
     travel(dt);
     const near = pointer && time - pointer.at < 2.5 ? Math.hypot(pointer.x - spider.pos.x, pointer.y - spider.pos.y) : Infinity;
     spider.look = near < 340 ? pointer : selected ? { x: silk.px[selected.node], y: silk.py[selected.node] } : null;
@@ -437,6 +471,17 @@ function pullTethers(dt: number) {
   }
 }
 
+/** A torn thread: loose ends hanging off whatever still holds, or the part she has laid back so far. */
+function frayed(path: Path2D, a: number, b: number, part: number) {
+  const { px, py } = silk;
+  if (part > 0) { path.moveTo(px[a], py[a]); path.lineTo(mix(px[a], px[b], part), mix(py[a], py[b], part)); return; }
+  for (const [p, q] of [[a, b], [b, a]]) {
+    if (!silk.attached(p)) continue;
+    const x = px[p], y = py[p], ex = (px[q] - x) * 0.3, sway = calm.matches ? 0 : Math.sin(time * 1.7 + p) * 2.5;
+    path.moveTo(x, y); path.quadraticCurveTo(x + ex, y + (py[q] - y) * 0.2, x + ex * 0.8 + sway, y + 9 + (p % 5) * 2.5);
+  }
+}
+
 function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
@@ -451,15 +496,19 @@ function draw() {
     strong.moveTo(px[hub], py[hub]);
     let qx = px[hub], qy = py[hub];
     for (let j = 0; j <= m && j < t; j++) {
-      const k = silk.id(i, j), part = Math.min(1, t - j);
-      strong.lineTo(qx + (px[k] - qx) * part, qy + (py[k] - qy) * part);
+      const k = silk.id(i, j), part = Math.min(1, t - j) * (j ? silk.whole(k - 1, k) : 1);
+      if (part < 1 && built()) frayed(strong, k - 1, k, part);
+      else strong.lineTo(qx + (px[k] - qx) * part, qy + (py[k] - qy) * part);
       qx = px[k]; qy = py[k];
+      if (part < 1) strong.moveTo(qx, qy);
     }
   }
   const progress = clamp((clock - RAYS) / (DONE - RAYS));
   const laid = built() ? 2 : ramp(progress, 0, 1) * 0.35 + progress * 0.65;
   for (const s of silk.spiral) {
     if (s.at > laid) break;
+    const part = silk.whole(s.a, s.b);
+    if (part < 1) { frayed(fine, s.a, s.b, part); continue; }
     const mx = (px[s.a] + px[s.b]) / 2, my = (py[s.a] + py[s.b]) / 2;
     fine.moveTo(px[s.a], py[s.a]);
     fine.quadraticCurveTo(mx + (px[hub] - mx) * 0.055, my + (py[hub] - my) * 0.055, px[s.b], py[s.b]);
@@ -533,7 +582,10 @@ function draw() {
         if (d.project.group !== litDrawn) continue;
         const i = Math.floor(d.node / (m + 1));
         ctx.moveTo(px[d.node], py[d.node]);
-        for (let j = (d.node % (m + 1)) - 1; j >= 0; j--) ctx.lineTo(px[silk.id(i, j)], py[silk.id(i, j)]);
+        for (let j = (d.node % (m + 1)) - 1; j >= 0; j--) {
+          const k = silk.id(i, j);
+          if (silk.whole(k, k + 1) < 1) ctx.moveTo(px[k], py[k]); else ctx.lineTo(px[k], py[k]);
+        }
         ctx.lineTo(px[hub], py[hub]);
       }
       ctx.stroke();
@@ -543,7 +595,7 @@ function draw() {
   if (dawn > 0.02) {
     for (const b of beads) {
       const show = clamp((dawn - b.hue * 0.6) / 0.4);
-      if (show <= 0) continue;
+      if (show <= 0 || silk.whole(b.a, b.b) < 1) continue;
       const u = 1 - b.t, mx = (px[b.a] + px[b.b]) / 2, my = (py[b.a] + py[b.b]) / 2;
       const cx = mx + (px[hub] - mx) * 0.055, cy = my + (py[hub] - my) * 0.055;
       const x = u * u * px[b.a] + 2 * u * b.t * cx + b.t * b.t * px[b.b];

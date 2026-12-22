@@ -20,23 +20,33 @@ export const kinds = () => bugs.filter((b) => caught(b.id) > 0).length;
 export const allCaught = () => kinds() === bugs.length;
 export const onCatch = (f: () => void) => { listeners.push(f); f(); };
 
-export function say(text: string) {
+/** With `at`, a spot on the screen, it pops up right there, where they are already looking. Without it, it rises from the bottom. */
+export function say(text: string, at?: { x: number; y: number }, title = '') {
   const toast = document.querySelector<HTMLElement>('#toast');
   if (!toast) return;
-  toast.textContent = text; toast.classList.add('up');
+  toast.replaceChildren(...(title ? [Object.assign(document.createElement('b'), { textContent: title }), ' '] : []), text);
+  toast.classList.remove('up'); toast.classList.toggle('here', !!at);
+  toast.style.left = toast.style.top = '';
+  if (at) {
+    const half = toast.offsetWidth / 2 + 16, tall = toast.offsetHeight, above = at.y - 62 - tall;
+    toast.style.left = `${Math.max(half, Math.min(document.documentElement.clientWidth - half, at.x))}px`;
+    toast.style.top = `${above > 76 ? above : at.y + 62}px`;
+  }
+  void toast.offsetWidth; // So a second one pops again instead of just changing its words.
+  toast.classList.add('up');
   clearTimeout(Number(toast.dataset.timer));
   toast.dataset.timer = String(setTimeout(() => toast.classList.remove('up'), 4200));
 }
 
-/** Returns true the first time a kind is caught. */
-export function add(id: BugId, quiet = false) {
+/** Returns true the first time a kind is caught. `at` is where on the screen it happened. */
+export function add(id: BugId, quiet = false, at?: { x: number; y: number }) {
   const first = !caught(id);
   tally[id] = caught(id) + 1;
   write(KEY, tally);
   for (const f of listeners) f();
   if (!quiet) {
-    const name = bugs.find((b) => b.id === id)!.name[lang];
-    say(first && allCaught() ? copy[lang].allTitle : `${name}: ${kinds()}/${bugs.length} ${copy[lang].caughtOf}`);
+    if (first && allCaught()) say(copy[lang].allTitle, at);
+    else say(`${kinds()}/${bugs.length} ${copy[lang].caughtOf}`, at, bugs.find((b) => b.id === id)!.name[lang]);
   }
   return first;
 }
