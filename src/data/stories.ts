@@ -8,12 +8,11 @@ export interface Story {
   problem: Text;
   built: Text<string[]>;
   result: Text;
-  shots: { src: string; alt: Text }[];
+  /** The first two are on the home page. */
+  shots: { src: string; tv?: boolean; alt: Text }[];
   wide?: boolean;
-  /** The screenshots already show their phone's camera, or have a title where one would go. */
-  ownTop?: boolean;
-  /** Height of the screenshots at 540 wide, when it isn't 1236. */
-  tall?: number;
+  /** Taken on an iPhone, in both languages. The Greek ones are in `shots/el`. The others are Android's and show their own camera. */
+  iphone?: boolean;
   /** Backdrop for the screenshots, when the icon's own colour is too pale. */
   art?: string;
 }
@@ -21,7 +20,7 @@ export interface Story {
 /** In the order they appear on the home page. */
 export const stories: Story[] = [
   {
-    id: 'tv-mexico', ownTop: true, tall: 1165,
+    id: 'tv-mexico',
     title: { en: 'One app, many countries', el: 'Μία εφαρμογή, πολλές χώρες' },
     stat: { en: '500K+', el: '500K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
@@ -46,13 +45,13 @@ export const stories: Story[] = [
       el: 'Περισσότερες εγκαταστάσεις από οτιδήποτε άλλο έχω φτιάξει. Κάθε νέα χώρα είναι κυρίως ρυθμίσεις.',
     },
     shots: [
-      { src: 'tv-mexico-1', alt: { en: 'The channel grid in dark mode', el: 'Το πλέγμα καναλιών σε σκούρο θέμα' } },
-      { src: 'tv-mexico-2', alt: { en: 'The channel list in light mode', el: 'Η λίστα καναλιών σε ανοιχτό θέμα' } },
-      { src: 'tv-mexico-3', alt: { en: 'Favourite channels', el: 'Τα αγαπημένα κανάλια' } },
+      { src: 'tv-mexico-1', alt: { en: 'The channel list', el: 'Η λίστα καναλιών' } },
+      { src: 'tv-mexico-2', alt: { en: 'The programme guide, with every channel at once', el: 'Το πρόγραμμα, με όλα τα κανάλια μαζί' } },
+      { src: 'tv-mexico-3', alt: { en: 'The channel grid in dark mode', el: 'Το πλέγμα καναλιών σε σκούρο θέμα' } },
     ],
   },
   {
-    id: 'greek-tv-radio', ownTop: true, tall: 1171,
+    id: 'greek-tv-radio',
     title: { en: 'From your pocket to the sofa', el: 'Από την τσέπη στον καναπέ' },
     stat: { en: '100K+', el: '100K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
@@ -77,12 +76,14 @@ export const stories: Story[] = [
       el: 'Πάνω από τέσσερα χρόνια εκδόσεων, και ακόμη ένας κώδικας που αλλάζω χωρίς να κρατάω την ανάσα μου.',
     },
     shots: [
-      { src: 'greek-tv-radio-1', alt: { en: 'The radio player', el: 'Ο player του ραδιοφώνου' } },
-      { src: 'greek-tv-radio-2', alt: { en: 'The radio home screen, filled with test data', el: 'Η αρχική του ραδιοφώνου, με δοκιμαστικά δεδομένα' } },
+      { src: 'greek-tv-radio-1', tv: true, alt: { en: 'The app on a television, driven by the remote', el: 'Η εφαρμογή στην τηλεόραση, με το τηλεχειριστήριο' } },
+      { src: 'greek-tv-radio-2', alt: { en: 'Live channels on a phone', el: 'Τα κανάλια στο κινητό' } },
+      { src: 'greek-tv-radio-3', alt: { en: 'The TV guide on a phone', el: 'Το πρόγραμμα τηλεόρασης στο κινητό' } },
+      { src: 'greek-tv-radio-4', alt: { en: 'Radio stations on a phone', el: 'Οι ραδιοφωνικοί σταθμοί στο κινητό' } },
     ],
   },
   {
-    id: 'kino',
+    id: 'kino', iphone: true,
     title: { en: 'A draw every five minutes', el: 'Μία κλήρωση κάθε πέντε λεπτά' },
     stat: { en: '100K+', el: '100K+' },
     statLabel: { en: 'installs on Google Play', el: 'εγκαταστάσεις στο Google Play' },
@@ -109,11 +110,14 @@ export const stories: Story[] = [
     shots: [
       { src: 'kino-1', alt: { en: 'The latest draws', el: 'Οι τελευταίες κληρώσεις' } },
       { src: 'kino-2', alt: { en: 'Number and column statistics', el: 'Στατιστικά αριθμών και στηλών' } },
-      { src: 'kino-3', alt: { en: 'Saved slips', el: 'Αποθηκευμένα δελτία' } },
+      { src: 'kino-3', alt: { en: 'Checking a slip’s winnings', el: 'Έλεγχος κερδών ενός δελτίου' } },
+      { src: 'kino-4', alt: { en: 'Saved slips', el: 'Αποθηκευμένα δελτία' } },
+      { src: 'kino-5', alt: { en: 'Searching past draws for a set of numbers', el: 'Αναζήτηση αριθμών σε παλιές κληρώσεις' } },
+      { src: 'kino-6', alt: { en: 'Prizes and odds', el: 'Κέρδη και πιθανότητες' } },
     ],
   },
   {
-    id: 'efuel',
+    id: 'efuel', iphone: true,
     art: '#0a7a74',
     title: { en: 'The cheapest litre near you', el: 'Το φθηνότερο λίτρο κοντά σου' },
     problem: {
@@ -139,7 +143,10 @@ export const stories: Story[] = [
     shots: [
       { src: 'efuel-1', alt: { en: 'Stations sorted by price', el: 'Πρατήρια ανά τιμή' } },
       { src: 'efuel-2', alt: { en: 'Stations on the map', el: 'Πρατήρια στον χάρτη' } },
-      { src: 'efuel-3', alt: { en: 'Price history for one station', el: 'Ιστορικό τιμών ενός πρατηρίου' } },
+      { src: 'efuel-3', alt: { en: 'Electric chargers nearby', el: 'Φορτιστές για ηλεκτρικά κοντά σου' } },
+      { src: 'efuel-4', alt: { en: 'Price history for one station', el: 'Ιστορικό τιμών ενός πρατηρίου' } },
+      { src: 'efuel-5', alt: { en: 'The refuelling log', el: 'Το ημερολόγιο ανεφοδιασμού' } },
+      { src: 'efuel-6', alt: { en: 'Setting up a vehicle', el: 'Ρύθμιση ενός οχήματος' } },
     ],
   },
   {
