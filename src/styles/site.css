@@ -231,6 +231,8 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 .quiet { min-height: 48px; padding: 0 22px; border-radius: 24px; border: 1.5px solid #8b9a92; font-weight: 600; }
 .quiet:hover { background: rgb(255 255 255 / 0.1); }
 
+.big canvas { position: absolute; left: -18px; top: -26px; width: calc(100% + 36px); height: calc(100% + 52px); pointer-events: none; mask: radial-gradient(closest-side, #000 55%, transparent); }
+
 /* ---------- got an idea? ---------- */
 .idea { position: relative; padding: clamp(80px, 14vh, 150px) var(--pad); }
 .idea .lead { margin-bottom: clamp(36px, 6vh, 64px); }
@@ -255,30 +257,34 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 .idea-web { position: sticky; top: 24px; }
 #idea-web { display: block; width: 100%; height: clamp(360px, 62svh, 560px); }
 #idea-count { text-align: center; color: var(--dim); }
-.idea-result { margin-top: clamp(50px, 9vh, 90px); }
+.idea-result { display: grid; grid-template: auto 1fr / 1fr 1.15fr; gap: 36px clamp(30px, 5vw, 80px); align-items: start; margin-top: clamp(50px, 9vh, 90px); }
 .idea h3 { font-size: 25px; line-height: 1.15; font-weight: 650; margin-bottom: 14px; }
-.idea-plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px clamp(26px, 4vw, 60px); }
-.idea-plan li { padding: 13px 0; border-top: 1px solid var(--line); text-wrap: pretty; }
-.idea-plan li b { display: block; font-weight: 650; }
-#idea-later li { color: var(--dim); }
-.idea-end { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px clamp(30px, 5vw, 80px); align-items: start; margin-top: clamp(44px, 8vh, 80px); }
-#idea-near li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; padding: 10px 0; }
+#idea-first li { padding: 13px 0; border-top: 1px solid var(--line); text-wrap: pretty; }
+#idea-near > div { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center; }
 #idea-near img { border-radius: 50%; object-fit: cover; }
-#idea-near a { font-size: 19px; font-weight: 650; }
-#idea-near .shares { color: var(--dim); font-size: 15.5px; }
-.idea-send { padding: clamp(24px, 3vw, 38px); border-radius: 34px 34px 34px 8px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
-.idea-send:only-child, #idea-near[hidden] + .idea-send { grid-column: 1 / -1; }
+#idea-near a { display: block; width: fit-content; font-size: 19px; font-weight: 650; }
+.idea-send { grid-area: 1 / 2 / span 2; position: relative; overflow: hidden; padding: clamp(24px, 3vw, 38px); border-radius: 34px 34px 34px 8px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
 .idea-send p { max-width: 36em; }
 .idea-send p + p { margin-top: 10px; }
 .idea-send .actions { margin-top: 22px; gap: 12px; }
 .idea-send .say { margin-top: 24px; max-width: 26em; }
 .idea-send [aria-disabled] { opacity: 0.6; cursor: default; }
+#idea-silk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.idea-card { transition: opacity 0.9s 0.5s; }
+.wrapped .idea-card { opacity: 0; }
+.idea-said { position: relative; }
 #idea-note { margin-top: 14px; min-height: 1.5em; color: #9df08a; }
+.wrapped .idea-said { position: absolute; inset: auto 0 clamp(22px, 3vw, 34px); display: grid; justify-items: center; gap: 16px; padding: 0 20px; text-align: center; }
+.wrapped #idea-note { margin: 0; padding: 10px 20px; border-radius: 24px; background: rgb(14 23 23 / 0.86); font-size: 20px; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.wrapped .quiet { background: var(--paper); }
+/* Hangs from the copy button by a thread. */
+#idea-note.hung { position: relative; width: fit-content; margin-top: 0; margin-left: var(--from); padding-top: 26px; transform-origin: 14px 0; }
+#idea-note.hung::before { content: ''; position: absolute; left: 14px; top: 0; height: 26px; border-left: 1.5px solid var(--silk); }
 #idea-note.bad { color: #ffb59f; }
 footer { position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: clamp(60px, 16vh, 170px) var(--pad) 40px; overflow: hidden; isolation: isolate; }
 footer .lake { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; mask-image: linear-gradient(transparent, #000 34%); }
 footer h2 { font-size: clamp(20px, 2vw, 26px); font-weight: 600; }
-.big { display: inline-block; font-size: clamp(25px, 5.2vw, 76px); line-height: 1.15; font-weight: 640; letter-spacing: -0.02em; margin-top: 6px; text-decoration: none; }
+.big { position: relative; display: inline-block; justify-self: start; width: fit-content; font-size: clamp(25px, 5.2vw, 76px); line-height: 1.15; font-weight: 640; letter-spacing: -0.02em; margin-top: 6px; text-decoration: none; }
 #pull { display: block; width: calc(100% + var(--pad)); height: 110px; margin: auto 0 0; cursor: grab; touch-action: pan-y; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
 footer nav a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; }
@@ -488,7 +494,8 @@ footer nav svg { width: 18px; height: 18px; }
   .guests { padding-bottom: min(400px, 56svh); }
   .guests-text { max-width: none; padding-bottom: 0; }
   .picker { gap: 6px; }
-  .idea-body, .idea-end { grid-template-columns: 1fr; }
+  .idea-body, .idea-result { grid-template: none / 1fr; }
+  .idea-send { grid-area: auto; }
   .idea-web { position: static; }
   #idea-web { height: 340px; }
   .chips span { padding: 0 15px; }
@@ -521,6 +528,10 @@ footer nav svg { width: 18px; height: 18px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .wrapped .idea-said { animation: said 0.5s 1.5s backwards; }
+  @keyframes said { from { opacity: 0; translate: 0 14px; } }
+  #idea-note.hung { animation: hung 1.5s; }
+  @keyframes hung { 0% { clip-path: inset(0 0 100% -20px); translate: 0 -12px; rotate: 0deg; } 18% { clip-path: inset(0 -20px -20px -20px); translate: 0 5px; rotate: 9deg; } 36% { translate: 0 0; rotate: -6.5deg; } 54% { rotate: 4deg; } 72% { rotate: -2deg; } 88% { rotate: 0.8deg; } 100% { rotate: 0deg; } }
   html { scroll-behavior: smooth; }
   .hang { animation: sway 5s ease-in-out infinite alternate; }
   @keyframes sway { from { rotate: -2.4deg; } to { rotate: 2.4deg; } }
@@ -552,4 +563,4 @@ footer nav svg { width: 18px; height: 18px; }
     @keyframes near { from { scale: 1.3; } to { scale: 1; } }
   }
 }
-@media (prefers-reduced-motion: reduce) { .card, #toast, .job-art .device { transition: none; } #toast.here.up { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .idea-card, #toast, .job-art .device { transition: none; } #toast.here.up { animation: none; } }

@@ -9,6 +9,7 @@ import { calm, clamp, fit, player, yarn } from './player';
 import type { Footing } from './silk';
 import { sound } from './sound';
 import { Spider } from './spider';
+import { Cover } from './spin';
 import { drawStrand, Strand } from './strand';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -81,6 +82,14 @@ const air: Footing = { hold: () => ({ a: 0, b: 0, t: 0, distance: 99 }), where: 
   const email = $('.big');
   canvas.addEventListener('pointerdown', (e) => { sound.pluck(3, 1); run(e, 22); });
   email.addEventListener('pointerenter', (e) => run(e, 8));
+  // Pressing it: she dashes the length of the address while a web grows behind it.
+  const silk = document.createElement('canvas'); silk.ariaHidden = 'true'; email.append(silk);
+  const cover = new Cover(silk, { hub: 0.5, size: 0.45, alone: true, run: 1.2, stay: 1.3 });
+  email.addEventListener('click', () => {
+    cover.start(); if (!calm.matches) s.pluck(0.3, 22);
+    her.go(40, s.y); her.hop = 1; rest = 0; wake();
+    setTimeout(() => { her.go(clamp(email.offsetWidth, 40, canvas.clientWidth - 40), s.y); rest = 0; wake(); }, calm.matches ? 0 : 650);
+  });
   email.addEventListener('focus', () => { her.go(40, s.y); rest = 0; wake(); });
   addEventListener('resize', wake); addEventListener('yarn', wake);
 }

@@ -8,6 +8,7 @@ import { calm, clamp, fit, player, yarn } from './player';
 import type { Footing, Hold, Point } from './silk';
 import { sound } from './sound';
 import { Spider } from './spider';
+import { Cover } from './spin';
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const lang = document.documentElement.lang as Lang, t = ideaCopy[lang];
@@ -101,15 +102,27 @@ addEventListener('resize', wake); addEventListener('yarn', wake); calm.addEventL
 /* ---------- the plan, and sending it ---------- */
 
 const form = $<HTMLFormElement>('#idea-form'), say = $<HTMLInputElement>('#idea-say');
-const first = $('#idea-first'), later = $('#idea-later'), status = $('#idea-note');
+const first = $('#idea-first'), status = $('#idea-note');
 const post = $<HTMLFormElement>('#idea-send'), address = $<HTMLInputElement>('#idea-email'), button = $<HTMLButtonElement>('#idea-send .primary');
 /** One key per idea, kept until it has gone through, so that a retry can't save it twice. */
 let key = crypto.randomUUID(), sending = false;
 /** Sent as it stands. Any change opens it up again. */
 let sent = false;
-const ready = () => { sent = false; button.removeAttribute('aria-disabled'); tell(''); };
+const ready = () => { if (sent) wrap(false); sent = false; button.removeAttribute('aria-disabled'); tell(''); };
+
+/** Once it is sent she covers the card in web, with the thanks on top. Any change, or the button, takes it off. */
+const card = $('.idea-card'), again = $<HTMLButtonElement>('#idea-again'), copy = $<HTMLButtonElement>('#idea-copy');
+const cover = new Cover($<HTMLCanvasElement>('#idea-silk'), { hub: 0.27, size: 0.7, run: 2.2 });
+function wrap(on: boolean) {
+  const here = post.contains(document.activeElement);
+  // The thanks sit on top of the form instead of under it, so hold the height or the page would jump.
+  post.style.minHeight = on ? `${post.offsetHeight}px` : '';
+  post.classList.toggle('wrapped', on); card.inert = on; again.hidden = !on;
+  if (on) cover.start(); else cover.stop();
+  if (here) (on ? again : address).focus({ preventScroll: true });
+}
+again.addEventListener('click', ready);
 const items = new Map([...document.querySelectorAll<HTMLElement>('[data-line]')].map((li) => [li.dataset.line as Line, li]));
-const show = (kind: string, on: (id: string) => boolean) => { for (const el of document.querySelectorAll<HTMLElement>(`[data-${kind}]`)) el.hidden = !on(el.dataset[kind]!); };
 
 function letter(has: Set<Part>, audience: Who | null, stage: Stage | null) {
   const list = (ask: 'where' | 'needs') => parts.filter((p) => p.ask === ask && has.has(p.id)).map((p) => p.label[lang]).join(', ');
@@ -123,7 +136,7 @@ const read = () => {
   return { has: new Set([...data.getAll('where'), ...data.getAll('needs')] as Part[]), audience: data.get('who') as Who | null, stage: data.get('stage') as Stage | null };
 };
 
-const tell = (words: string, bad = false) => { status.textContent = words; status.classList.toggle('bad', bad); };
+const tell = (words: string, bad = false) => { status.textContent = words; status.classList.toggle('bad', bad); status.classList.remove('hung'); };
 
 function update() {
   const { has, audience, stage } = read();
@@ -137,15 +150,11 @@ function update() {
   if (count.textContent !== words) count.textContent = words;
   $('#idea-result').hidden = has.size === 0;
 
-  const steps = plan((p) => has.has(p), audience, stage);
   for (const li of items.values()) li.hidden = true;
-  for (const [box, ids] of [[first, steps.first], [later, steps.later]] as const) for (const id of ids) { const li = items.get(id)!; li.hidden = false; box.append(li); }
-  $('#idea-wait').hidden = steps.later.length === 0;
-
+  for (const id of plan((p) => has.has(p), audience, stage)) { const li = items.get(id)!; li.hidden = false; first.append(li); }
   const near = closest([...has]);
-  show('part', (id) => has.has(id as Part)); show('near', (id) => near.includes(id)); show('next', (id) => id === stage);
-  $('#idea-near').hidden = near.length === 0;
-  for (const id of near) $(`[data-near="${id}"] .shares span`).textContent = proof.find((p) => p.id === id)!.has.filter((p) => has.has(p)).map((p) => tags.get(p)).join(', ');
+  for (const el of document.querySelectorAll<HTMLElement>('[data-near]')) el.hidden = el.dataset.near !== near;
+  $('#idea-near').hidden = !near;
 
   if (!sending) ready();
 }
@@ -160,12 +169,20 @@ post.addEventListener('submit', async (e) => {
   const saved = await ask('/ideas', { key, lang, email: to, idea: say.value.trim(), who: audience, stage, parts: [...has] });
   sending = false; sent = Boolean(saved);
   if (!sent) button.removeAttribute('aria-disabled');
-  if (sent) { key = crypto.randomUUID(); tell(t.sent.replace('{email}', () => to)); sound.pluck(12, 0.6); } else tell(t.notSent.replace('{me}', email), true);
+  if (sent) { key = crypto.randomUUID(); tell(t.sent.replace('{email}', () => to)); wrap(true); } else tell(t.notSent.replace('{me}', email), true);
 });
-$('#idea-copy').addEventListener('click', async () => {
+copy.addEventListener('click', async () => {
   const { has, audience, stage } = read();
-  try { await navigator.clipboard.writeText(letter(has, audience, stage)); tell(t.copied); } catch { tell(t.notCopied, true); }
+  try { await navigator.clipboard.writeText(letter(has, audience, stage)); tell(t.copied); hang(); } catch { tell(t.notCopied, true); }
 });
+/** "Copied." drops from the button on a thread and swings to a stop. */
+function hang() {
+  const from = copy.getBoundingClientRect().left - status.getBoundingClientRect().left;
+  status.style.setProperty('--from', `${from + 22}px`); status.classList.add('hung');
+  copy.getAnimations().forEach((a) => a.cancel());
+  if (!calm.matches) copy.animate({ translate: ['0 0', '0 5px', '0 -2px', '0 0'] }, { duration: 420, easing: 'ease-out' });
+  sound.pluck(10, 0.6);
+}
 // Browsers can bring answers back after a reload.
 update();
 

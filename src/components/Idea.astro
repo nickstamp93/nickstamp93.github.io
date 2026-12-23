@@ -40,26 +40,10 @@ const near = proof.map((x) => ({ ...x, project: projects.find((p) => p.id === x.
   </div>
 
   <div id="idea-result" class="idea-result" hidden>
-    <div class="idea-plan">
-      <section><h3>{t.made}</h3><ul>{parts.map((p) => <li data-part={p.id} hidden><b>{p.tag[lang]}</b> {p.means[lang]}</li>)}</ul></section>
-      <section><h3>{t.first}</h3><ul id="idea-first">{Object.entries(lines).map(([id, line]) => <li data-line={id} hidden>{line[lang]}</li>)}</ul></section>
-      <section id="idea-wait"><h3>{t.later}</h3><ul id="idea-later"></ul></section>
-    </div>
-    <div class="idea-end">
-      <div id="idea-near">
-        <h3>{t.close}</h3>
-        <ul>
-          {near.map(({ id, project, story }) => (
-            <li data-near={id} hidden>
-              <img src={`/icons/${id}.webp`} alt="" width="52" height="52" loading="lazy" style={`background:${project.bg}`} />
-              <div><a href={path(lang, `work/${id}/`)}>{project.name}</a><p>{story.title[lang]}</p><p class="shares">{t.shares} <span></span></p></div>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <form id="idea-send" class="idea-send">
+    <div><h3>{t.first}</h3><ul id="idea-first">{Object.entries(lines).map(([id, line]) => <li data-line={id} hidden>{line[lang]}</li>)}</ul></div>
+    <form id="idea-send" class="idea-send">
+      <div class="idea-card">
         <h3>{t.ready}</h3>
-        {stages.map((s) => <p data-next={s.id} hidden>{s.next[lang]}</p>)}
         <p>{t.readyText}</p>
         <div class="say">
           <label for="idea-email">{t.email}</label>
@@ -69,8 +53,21 @@ const near = proof.map((x) => ({ ...x, project: projects.find((p) => p.id === x.
           <button class="primary">{t.send}</button>
           <button type="button" class="quiet" id="idea-copy">{t.copy}</button>
         </div>
+      </div>
+      <canvas id="idea-silk" aria-hidden="true"></canvas>
+      <div class="idea-said">
         <p id="idea-note" role="status"></p>
-      </form>
+        <button type="button" class="quiet" id="idea-again" hidden>{t.again}</button>
+      </div>
+    </form>
+    <div id="idea-near">
+      <h3>{t.close}</h3>
+      {near.map(({ id, project, story }) => (
+        <div data-near={id} hidden>
+          <img src={`/icons/${id}.webp`} alt="" width="52" height="52" loading="lazy" style={`background:${project.bg}`} />
+          <p><a href={path(lang, `work/${id}/`)}>{project.name}</a>{story.title[lang]}</p>
+        </div>
+      ))}
     </div>
   </div>
 </section>
