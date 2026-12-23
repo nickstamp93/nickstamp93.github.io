@@ -17,6 +17,8 @@ To run the Worker locally: `npx wrangler dev --port 8791 --var SITE:http://local
 
 To read the ideas people have sent, inside `worker/`: `npx wrangler d1 execute arachne --remote --command "SELECT * FROM ideas ORDER BY id DESC LIMIT 20"`.
 
+The Worker can also announce each new idea, without the email or the words. It posts JSON to the address in the `ALERT_URL` secret, with `ALERT_TOKEN` as the bearer token. Without those secrets it only saves the idea.
+
 `public/app-ads.txt` has to stay at the root of the site. Ad networks read it to verify the apps.
 
 `public/scene/` holds the painted layers: forest, moon, trunks, branches, mist, cobweb, undergrowth, roots and lake. They were made with Gemini, then cut out so each one can move on its own. Files ending in `-s` are the phone versions.

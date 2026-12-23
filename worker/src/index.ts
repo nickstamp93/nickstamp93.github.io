@@ -23,6 +23,28 @@ const isIdea = (v: unknown): v is Idea => {
     && Array.isArray(i.parts) && i.parts.length > 0 && i.parts.length <= parts.length && i.parts.every((p) => oneOf(parts, p));
 };
 
+/** Both are secrets. Without them, ideas are saved and nobody is told. */
+interface Alerts { ALERT_URL?: string; ALERT_TOKEN?: string }
+
+/** Tells me that an idea came in. It leaves out the email and the words, because the page says only I read them. Never throws: the idea is already saved. */
+async function tell(env: Alerts, idea: Idea) {
+  if (!env.ALERT_URL || !env.ALERT_TOKEN) return;
+  const label = (list: { id: string; label: { en: string } }[], id: string | null) => list.find((x) => x.id === id)?.label.en ?? 'not answered';
+  const body = [`For: ${label(who, idea.who)}`, `Stage: ${label(stages, idea.stage)}`, `Needs: ${idea.parts.map((p) => label(parts, p)).join(', ')}`, `Language: ${idea.lang === 'el' ? 'Greek' : 'English'}`].join('\n');
+  try {
+    const response = await fetch(env.ALERT_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${env.ALERT_TOKEN}` },
+      body: JSON.stringify({ key: idea.key, level: 'urgent', title: 'Someone sent you an idea', body }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    await response.body?.cancel();
+    if (!response.ok) console.error(JSON.stringify({ event: 'alert_refused', status: response.status }));
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'alert_failed', error: error instanceof Error ? error.name : 'unknown' }));
+  }
+}
+
 /** Turns away other sites, oversized bodies and floods. */
 async function refuse(request: Request, env: Env, most: number) {
   if (request.headers.get('origin') !== env.SITE) return reply(env, { error: 'wrong origin' }, 403);
@@ -41,7 +63,7 @@ function reply(env: Env, body: unknown, status = 200, cache = 'no-store') {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env: Env & Alerts, ctx): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url), at = `${request.method} ${pathname}`;
     try {
       if (request.method === 'OPTIONS') {
@@ -75,6 +97,7 @@ export default {
         await env.DB.prepare(`INSERT INTO ideas (key, lang, email, idea, who, stage, parts) VALUES (?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (key) DO UPDATE SET lang = excluded.lang, email = excluded.email, idea = excluded.idea, who = excluded.who, stage = excluded.stage, parts = excluded.parts`)
           .bind(idea.key, idea.lang, idea.email, idea.idea, idea.who, idea.stage, idea.parts.join(',')).run();
+        ctx.waitUntil(tell(env, idea));
         return reply(env, { ok: true }, 201);
       }
       return reply(env, { error: 'nothing here' }, 404);

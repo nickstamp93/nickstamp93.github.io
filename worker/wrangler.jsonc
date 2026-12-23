@@ -3,6 +3,8 @@
   "name": "arachne",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
+  // Without it, a Worker cannot call another one on workers.dev in the same account.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": false,
   "vars": { "SITE": "https://nickstamp93.github.io" },
