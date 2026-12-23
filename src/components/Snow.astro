@@ -1,0 +1,7 @@
+---
+/** `sky` is the one behind the whole page. Without it, it fills the part of the page it sits in. */
+interface Props { sky?: boolean }
+const { sky } = Astro.props;
+---
+
+<div class:list={['snow', { sky }]} aria-hidden="true"><div>{Array.from({ length: 18 }, () => <i></i>)}</div></div>

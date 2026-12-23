@@ -3,6 +3,7 @@
 My personal site: a spider's web of the apps I make. Live at <https://nickstamp93.github.io/>.
 
 - `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, `scene.ts` moves the forest behind the page, and `night.ts` is a sixty-second game that is switched off in `src/data/flags.ts`.
+- From 1 December to 6 January, by the visitor's own calendar, every page gets snow, a garland and a tree that throws snowballs when tapped. The dates are in `src/layouts/Page.astro`, the rest is in `src/styles/xmas.css`, `src/web/tree.ts` and `public/xmas/`.
 - `src/data/` has all the words and projects, in English and Greek.
 - `worker/` is a small Cloudflare Worker for the shared web, where visitors leave bugs, and for the ideas they send. The rest of the site works without it.
 

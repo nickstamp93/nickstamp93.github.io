@@ -2,6 +2,8 @@
 import Page from '../layouts/Page.astro';
 import Device from './Device.astro';
 import Idea from './Idea.astro';
+import Snow from './Snow.astro';
+import Tree from './Tree.astro';
 import { flags } from '../data/flags';
 import { groups, projects, type Lang } from '../data/projects';
 import { badges, mark } from '../data/stores';
@@ -24,7 +26,7 @@ const person = {
 };
 ---
 
-<Page lang={lang} title={t.title} description={t.description}>
+<Page lang={lang} title={t.title} description={t.description} hung>
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   <a class="skip" href="#list">{t.skip}</a>
   <main>
@@ -49,11 +51,13 @@ const person = {
         </div>
 
         <header>
-          <a class="name" href="#top">Nick <span>Stampoulis</span></a>
+          <div class="garland" aria-hidden="true"></div>
+          <a class="name hatted" href="#top">Nick <span>Stampoulis</span></a>
           <nav aria-label={lang === 'el' ? 'Ενότητες' : 'Sections'}>
             <a href={path(lang, 'work/')}>{t.nav.stories}</a><a href="#about">{t.nav.about}</a><a href="#idea">{ideaCopy[lang].link}</a><a href="#contact">{t.nav.contact}</a>
           </nav>
           <div class="switches">
+            <Tree lang={lang} />
             <button type="button" id="sound" aria-pressed="false">{t.sound}</button>
             <button type="button" id="yarn" aria-pressed="false">{t.noSpiders}</button>
             <a class="lang" href={path(other)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
@@ -168,6 +172,7 @@ const person = {
     </section>
 
     <section id="bugs" class="dusk bugs">
+      <Snow />
       <picture><source media="(max-width: 759px)" srcset="/scene/roots-s.webp" /><img class="seam roots" src="/scene/roots.webp" alt="" width="1900" height="674" loading="lazy" /></picture>
       <div class="lead">
         <h2>{t.bugsTitle}</h2>
@@ -190,6 +195,7 @@ const person = {
     </section>
 
     <div class="nightfall">
+      <Snow />
       <section class="guests" aria-labelledby="guests-title">
         <canvas id="guests" aria-hidden="true"></canvas>
         <div class="guests-text">
@@ -204,6 +210,7 @@ const person = {
       <Idea lang={lang} />
       <footer id="contact">
         <picture><source media="(max-width: 759px)" srcset="/scene/lake-s.webp" /><img class="lake" src="/scene/lake.webp" alt="" width="1920" height="1080" loading="lazy" /></picture>
+        <Snow />
         <h2>{t.contactTitle}</h2>
         <a class="big" href={`mailto:${email}`}>{email}</a>
         <canvas id="pull" aria-hidden="true"></canvas>

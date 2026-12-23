@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import Tree from './Tree.astro';
 import Device from './Device.astro';
 import { groups, projects, type Lang } from '../data/projects';
 import { badges } from '../data/stores';
@@ -23,7 +24,7 @@ const facts = [
     <header class="tale-head" data-veil="0.1">
       <div class="tale-bar">
         <a class="name" href={path(lang, 'work/')}>{t.work.all}</a>
-        <a class="lang" href={path(other, `work/${id}/`)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
+        <Tree lang={lang} /><a class="lang" href={path(other, `work/${id}/`)} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
       </div>
       <div class="hang" aria-hidden="true"><i></i><img src={`/icons/${id}.webp`} alt="" width="116" height="116" style={`background:${p.bg}`} /></div>
       <div class="tale-title">

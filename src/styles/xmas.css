@@ -1,0 +1,100 @@
+/*
+ * Christmas, 1 December to 6 January by the visitor's own calendar. Page.astro marks <html> with data-xmas before anything
+ * is drawn; the rest of the year none of this shows, and none of its pictures are fetched.
+ */
+html:not([data-xmas]) :is(.snow, .garland, .tree) { display: none; }
+
+/* Falls behind the words. The lower parts of the home page are solid, so they carry their own copy: it is clipped to the
+   part but placed by the window, so a flake keeps falling in the same line from one part to the next. */
+.snow { position: absolute; inset: 0; clip-path: inset(0); pointer-events: none; }
+.snow.sky { position: fixed; }
+.snow:not(.sky) { z-index: -1; }
+[data-xmas] :is(.dusk, .nightfall) { isolation: isolate; }
+.snow > div { position: fixed; inset: 0; overflow: hidden; }
+.snow i { position: absolute; top: -32px; width: var(--size); height: var(--size); }
+.snow i::before { content: ''; display: block; height: 100%; opacity: 0.75; background: url(/xmas/flake-1.svg) center / contain no-repeat; }
+.snow i:nth-child(3n + 2)::before { opacity: 0.5; background-image: url(/xmas/flake-2.svg); }
+.snow i:nth-child(3n)::before { opacity: 0.62; background-image: url(/xmas/flake-3.svg); }
+.snow i:nth-child(1) { --size: 19px; --fall: 19s; --at: -0s; --sway: 14px; left: 9%; }
+.snow i:nth-child(2) { --size: 10px; --fall: 36s; --at: -7.3s; --sway: 25px; left: 46%; }
+.snow i:nth-child(3) { --size: 15px; --fall: 29s; --at: -14.6s; --sway: 36px; left: 83%; }
+.snow i:nth-child(4) { --size: 22px; --fall: 22s; --at: -21.9s; --sway: 21px; left: 20%; }
+.snow i:nth-child(5) { --size: 9px; --fall: 33s; --at: -29.2s; --sway: 32px; left: 57%; }
+.snow i:nth-child(6) { --size: 14px; --fall: 26s; --at: -10.5s; --sway: 17px; left: 94%; }
+.snow i:nth-child(7) { --size: 21px; --fall: 19s; --at: -5.8s; --sway: 28px; left: 31%; }
+.snow i:nth-child(8) { --size: 12px; --fall: 36s; --at: -15.1s; --sway: 39px; left: 68%; }
+.snow i:nth-child(9) { --size: 13px; --fall: 29s; --at: -0.4s; --sway: 24px; left: 5%; }
+.snow i:nth-child(10) { --size: 20px; --fall: 22s; --at: -21.7s; --sway: 35px; left: 42%; }
+.snow i:nth-child(11) { --size: 11px; --fall: 33s; --at: -7s; --sway: 20px; left: 79%; }
+.snow i:nth-child(12) { --size: 16px; --fall: 26s; --at: -2.3s; --sway: 31px; left: 16%; }
+.snow i:nth-child(13) { --size: 19px; --fall: 19s; --at: -11.6s; --sway: 16px; left: 53%; }
+.snow i:nth-child(14) { --size: 10px; --fall: 36s; --at: -22.9s; --sway: 27px; left: 90%; }
+.snow i:nth-child(15) { --size: 15px; --fall: 29s; --at: -15.2s; --sway: 38px; left: 27%; }
+.snow i:nth-child(16) { --size: 22px; --fall: 22s; --at: -21.5s; --sway: 23px; left: 64%; }
+.snow i:nth-child(17) { --size: 9px; --fall: 33s; --at: -17.8s; --sway: 34px; left: 1%; }
+.snow i:nth-child(18) { --size: 14px; --fall: 26s; --at: -20.1s; --sway: 19px; left: 38%; }
+@media (max-width: 759px) { .snow i:nth-child(n + 13) { display: none; } }
+
+/* Fir and baubles over the header, in the free strip above its words. */
+.garland { position: absolute; z-index: 1; inset: 0 0 auto; height: 28px; background: url(/xmas/garland.svg) 50% 0 / 140px 28px repeat-x; pointer-events: none; }
+
+[data-xmas] .hatted { position: relative; }
+[data-xmas] .hatted::before { content: ''; position: absolute; left: -8px; top: 3px; width: 23px; height: 15px; background: url(/xmas/hat.svg) center / contain no-repeat; pointer-events: none; }
+
+/* The tree. Its countdown opens under it; a tap also lights it and throws snowballs (web/tree.ts). */
+.tree { position: relative; flex: none; width: 52px; height: 44px; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.tree svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tree :is([data-star], circle) { transform-box: fill-box; transform-origin: center; }
+.tree [data-gift] { transform-box: fill-box; transform-origin: 50% 100%; }
+.tree .tinsel { fill: none; stroke: #ffe28a; stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
+.switches .tree { margin-right: 8px; }
+.switches .tree::before { content: none; }
+.tree.loose { position: absolute; z-index: 2; top: 40px; right: var(--pad); }
+.tree-tip { position: absolute; z-index: 5; top: calc(100% + 8px); left: 50%; translate: -50% -5px; display: grid; justify-items: center; gap: 7px; padding: 10px; border-radius: 20px 20px 20px 6px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -8px #000; font-size: 14.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, translate 0.2s, visibility 0s 0.2s; }
+.tree:is([data-open], :focus-visible) .tree-tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; }
+@media (hover: hover) { .tree:hover .tree-tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; } }
+.tree.loose .tree-tip { left: auto; right: 0; translate: 0; }
+.tree-clock { display: grid; grid-template-columns: repeat(4, 45px); gap: 5px; }
+.tree-clock > span { display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 10px; background: #1d2a29; }
+.tree-clock b { color: #ffd98a; font-size: 21px; font-weight: 680; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tree-clock small { font-size: 12px; font-weight: 500; }
+.tree-tip[data-wish] .tree-clock { display: none; }
+.tree-tip[data-wish] .tree-for { padding: 2px 8px; color: #ffd98a; font-size: 19px; font-weight: 680; }
+
+.snowballs { position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; }
+.snowballs i { position: absolute; opacity: 0; border-radius: 50%; }
+.snowball { top: -11px; left: -11px; width: 22px; height: 22px; background: radial-gradient(circle at 35% 30%, #fff 30%, #cfdef0 75%, #a9bfda); }
+.splat {
+  --s: #e6eef2; top: -22px; left: -22px; width: 44px; height: 44px;
+  background:
+    radial-gradient(circle at 48% 50%, var(--s) 40%, transparent 42%), radial-gradient(circle at 17% 34%, var(--s) 9%, transparent 11%),
+    radial-gradient(circle at 80% 22%, var(--s) 11%, transparent 13%), radial-gradient(circle at 90% 62%, var(--s) 7%, transparent 9%),
+    radial-gradient(circle at 30% 88%, var(--s) 10%, transparent 12%), radial-gradient(circle at 68% 88%, var(--s) 6%, transparent 8%),
+    radial-gradient(circle at 40% 8%, var(--s) 6%, transparent 8%);
+}
+.crumb { top: -4px; left: -4px; width: 8px; height: 8px; background: #d5e2e8; }
+
+@media (max-width: 759px) {
+  .garland { height: 18px; background-size: 90px 18px; }
+  [data-xmas] .hatted::before { top: 4px; left: -7px; width: 20px; height: 13px; }
+  /* The home header is full on a phone, so the tree stands just under it and leaves with the headline. */
+  header .switches .tree { position: absolute; top: calc(100% + 6px); right: 14px; margin: 0; scale: min(1, calc(var(--hero, 1) * 1.6)); }
+  header .switches .tree:focus-visible { scale: 1; }
+  /* Beside the language, clear of the icon that hangs in the middle of a story. */
+  .tale-bar .tree { margin: 0 12px 0 auto; }
+  .switches .tree .tree-tip { left: auto; right: 0; translate: 0; }
+}
+
+@media (max-width: 350px) { .tale-head .tree { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow i { animation: snowfall var(--fall) linear var(--at) infinite; }
+  .snow i::before { animation: flutter calc(var(--fall) / 4) ease-in-out var(--at) infinite alternate; }
+  .tree .lit { animation: twinkle 2.4s ease-in-out infinite alternate; }
+  .tree .lit + .lit { animation-delay: -2.4s; }
+}
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } .tree-tip { transition: none; } }
+@media print { .snow { display: none; } }
+@keyframes snowfall { to { transform: translateY(calc(100vh + 64px)); } }
+@keyframes flutter { from { transform: translateX(calc(var(--sway) * -1)) rotate(-50deg); } to { transform: translateX(var(--sway)) rotate(70deg); } }
+@keyframes twinkle { from { opacity: 1; } to { opacity: 0.25; } }

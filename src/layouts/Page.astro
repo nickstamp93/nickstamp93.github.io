@@ -1,14 +1,16 @@
 ---
 import '@fontsource-variable/commissioner/full.css';
 import '../styles/site.css';
+import '../styles/xmas.css';
 import latin from '@fontsource-variable/commissioner/files/commissioner-latin-full-normal.woff2?url';
 import greek from '@fontsource-variable/commissioner/files/commissioner-greek-full-normal.woff2?url';
 import type { Lang } from '../data/projects';
 import { path } from '../data/copy';
 import Scene from '../components/Scene.astro';
+import Snow from '../components/Snow.astro';
 
-interface Props { lang: Lang; title: string; description: string; at?: string; hidden?: boolean; bare?: boolean }
-const { lang, title, description, at = '', hidden, bare } = Astro.props;
+interface Props { lang: Lang; title: string; description: string; at?: string; hidden?: boolean; bare?: boolean; /** The page hangs the garland in its own header. */ hung?: boolean }
+const { lang, title, description, at = '', hidden, bare, hung } = Astro.props;
 const here = new URL(path(lang, at), Astro.site).href;
 const card = new URL(`/share-${lang}.png`, Astro.site).href;
 ---
@@ -20,6 +22,8 @@ const card = new URL(`/share-${lang}.png`, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {/* Before anything is drawn, so nothing jumps. The dates of the decorations live only here. */}
+    <script is:inline>(function (d) { var m = d.getMonth(); if (m === 11 || (m === 0 && d.getDate() < 7)) document.documentElement.dataset.xmas = ''; })(new Date());</script>
     <meta name="theme-color" content="#050909" />
     {hidden && <meta name="robots" content="noindex" />}
     {!hidden && !bare && (
@@ -44,5 +48,5 @@ const card = new URL(`/share-${lang}.png`, Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>
-  <body><Scene /><slot /><script>import '../web/scene';</script></body>
+  <body><Scene /><Snow sky /><slot />{!hung && <div class="garland" aria-hidden="true"></div>}<script>import '../web/scene'; import '../web/tree';</script></body>
 </html>

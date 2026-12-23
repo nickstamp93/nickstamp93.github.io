@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import Tree from './Tree.astro';
 import Device from './Device.astro';
 import { projects, type Lang } from '../data/projects';
 import { badges } from '../data/stores';
@@ -17,7 +18,7 @@ const rest = projects.filter((p) => !stories.some((s) => s.id === p.id));
   <main class="work" data-veil="0.6">
     <div class="tale-bar">
       <a class="name" href={path(lang)}>{t.story.back}</a>
-      <a class="lang" href={path(other, 'work/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
+      <Tree lang={lang} /><a class="lang" href={path(other, 'work/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a>
     </div>
     <div class="work-top"><h1>{t.work.title}</h1><p>{t.work.intro}</p></div>
 

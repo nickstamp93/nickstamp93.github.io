@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import Tree from './Tree.astro';
 import { flags } from '../data/flags';
 import type { Lang } from '../data/projects';
 import { copy, path } from '../data/copy';
@@ -12,7 +13,7 @@ const dials = [['tension', b.tension, 300, 5200, 2100], ['damping', b.damping, 4
 
 <Page lang={lang} title={`${b.title}. Nick Stampoulis`} description={t.description} at="how-its-spun/" hidden>
   <main class="shop" data-veil="0.5">
-    <div class="tale-bar"><a class="name" href={path(lang)}>{t.story.back}</a><a class="lang" href={path(other, 'how-its-spun/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a></div>
+    <div class="tale-bar"><a class="name" href={path(lang)}>{t.story.back}</a><Tree lang={lang} /><a class="lang" href={path(other, 'how-its-spun/')} hreflang={other} lang={other}>{other === 'el' ? 'Ελληνικά' : 'English'}</a></div>
     <div class="shop-top" id="shop-locked" hidden>
       <h1>{b.lockedTitle}</h1><p>{b.lockedText}</p>
       <p class="actions"><a class="primary" href={path(lang, flags.nightShift ? '#bugs' : '')}>{flags.nightShift ? t.startShift : t.story.back}</a></p>
