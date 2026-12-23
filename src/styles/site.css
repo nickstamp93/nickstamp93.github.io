@@ -198,7 +198,7 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 /* ---------- under the floor: the bug case ---------- */
 .dusk { position: relative; padding: clamp(300px, 34vw, 620px) var(--pad) clamp(90px, 14vh, 150px); color: var(--silk); background: radial-gradient(60vw 62vh at 66% clamp(200px, 22vw, 420px), #2b3c36, #121d1b 48%, transparent 100%) var(--soil); }
 .dusk .lead p { margin-bottom: 22px; }
-.dusk .primary, .panel .primary { min-height: 52px; font-weight: 650; font-size: 18px; }
+.dusk .primary, .panel .primary, .idea-send .primary { min-height: 52px; font-weight: 650; font-size: 18px; }
 #case { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 #case li { padding: 18px 18px 20px; border-radius: 26px; background: #0d1615; box-shadow: inset 0 0 0 1px rgb(214 222 208 / 0.07); }
 #case li:first-child { border-bottom-left-radius: 6px; }
@@ -271,7 +271,10 @@ h1 { font-size: clamp(46px, 6.5vw, 108px); line-height: 0.98; font-weight: 640; 
 .idea-send p { max-width: 36em; }
 .idea-send p + p { margin-top: 10px; }
 .idea-send .actions { margin-top: 22px; gap: 12px; }
-#idea-copied { min-height: 1.5em; color: #9df08a; }
+.idea-send .say { margin-top: 24px; max-width: 26em; }
+.idea-send [aria-disabled] { opacity: 0.6; cursor: default; }
+#idea-note { margin-top: 14px; min-height: 1.5em; color: #9df08a; }
+#idea-note.bad { color: #ffb59f; }
 footer { position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: clamp(60px, 16vh, 170px) var(--pad) 40px; overflow: hidden; isolation: isolate; }
 footer .lake { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; mask-image: linear-gradient(transparent, #000 34%); }
 footer h2 { font-size: clamp(20px, 2vw, 26px); font-weight: 600; }

@@ -1,7 +1,7 @@
 ---
 import { projects, type Lang } from '../data/projects';
 import { stories } from '../data/stories';
-import { email, path } from '../data/copy';
+import { path } from '../data/copy';
 import { ideaCopy, lines, parts, proof, stages, who } from '../data/idea';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -57,16 +57,20 @@ const near = proof.map((x) => ({ ...x, project: projects.find((p) => p.id === x.
           ))}
         </ul>
       </div>
-      <div class="idea-send">
+      <form id="idea-send" class="idea-send">
         <h3>{t.ready}</h3>
         {stages.map((s) => <p data-next={s.id} hidden>{s.next[lang]}</p>)}
         <p>{t.readyText}</p>
+        <div class="say">
+          <label for="idea-email">{t.email}</label>
+          <input id="idea-email" type="email" required maxlength="200" autocomplete="email" />
+        </div>
         <div class="actions">
-          <a class="primary" id="idea-send" href={`mailto:${email}`}>{t.send}</a>
+          <button class="primary">{t.send}</button>
           <button type="button" class="quiet" id="idea-copy">{t.copy}</button>
         </div>
-        <p id="idea-copied" role="status"></p>
-      </div>
+        <p id="idea-note" role="status"></p>
+      </form>
     </div>
   </div>
 </section>

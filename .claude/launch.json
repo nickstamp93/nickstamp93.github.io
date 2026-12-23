@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4391 }
+    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4391 },
+    { "name": "worker", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd worker && npx wrangler dev --port 8791 --var SITE:http://localhost:4391"], "port": 8791 }
   ]
 }

@@ -1,4 +1,5 @@
-/** Keeps the web that visitors share. */
+/** Keeps the web that visitors share, and the ideas they send me. */
+import { parts, stages, who } from '../../src/data/idea';
 
 const SHOWN = 60;
 const KINDS = ['null', 'offbyone', 'race', 'leak', 'heisen'];
@@ -10,6 +11,27 @@ const isBug = (v: unknown): v is Bug => {
   const spot = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1000;
   return typeof b === 'object' && b !== null && typeof b.key === 'string' && /^[0-9a-f-]{36}$/.test(b.key) && KINDS.includes(b.kind as string) && spot(b.x) && spot(b.y);
 };
+
+interface Idea { key: string; lang: 'en' | 'el'; email: string; idea: string; who: string | null; stage: string | null; parts: string[] }
+
+const isIdea = (v: unknown): v is Idea => {
+  const i = v as Partial<Idea> | null | undefined;
+  const oneOf = (list: { id: string }[], id: unknown) => list.some((x) => x.id === id);
+  return typeof i === 'object' && i !== null && typeof i.key === 'string' && /^[0-9a-f-]{36}$/.test(i.key) && (i.lang === 'en' || i.lang === 'el')
+    && typeof i.email === 'string' && i.email.length <= 200 && /^[^\s@]+@[^\s@]+$/.test(i.email) && typeof i.idea === 'string' && i.idea.length <= 160
+    && (i.who === null || oneOf(who, i.who)) && (i.stage === null || oneOf(stages, i.stage))
+    && Array.isArray(i.parts) && i.parts.length > 0 && i.parts.length <= parts.length && i.parts.every((p) => oneOf(parts, p));
+};
+
+/** Turns away other sites, oversized bodies and floods. */
+async function refuse(request: Request, env: Env, most: number) {
+  if (request.headers.get('origin') !== env.SITE) return reply(env, { error: 'wrong origin' }, 403);
+  const size = Number(request.headers.get('content-length') ?? NaN);
+  if (!(size > 0 && size < most)) return reply(env, { error: 'too big' }, 413);
+  // The address is only a key for the limiter, which forgets it within a minute. It is never stored.
+  const { success } = await env.WRITES.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
+  return success ? null : reply(env, { error: 'slow down' }, 429);
+}
 
 function reply(env: Env, body: unknown, status = 200, cache = 'no-store') {
   return Response.json(body, {
@@ -33,12 +55,8 @@ export default {
         return reply(env, { count: results[0]?.id ?? after, bugs: results.map((r) => [r.id, r.kind, r.x, r.y]).reverse() });
       }
       if (at === 'POST /bugs') {
-        if (request.headers.get('origin') !== env.SITE) return reply(env, { error: 'wrong origin' }, 403);
-        const size = Number(request.headers.get('content-length') ?? NaN);
-        if (!(size > 0 && size < 200)) return reply(env, { error: 'too big' }, 413);
-        // The address is only a key for the limiter, which forgets it within a minute. It is never stored.
-        const { success } = await env.WRITES.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
-        if (!success) return reply(env, { error: 'slow down' }, 429);
+        const no = await refuse(request, env, 200);
+        if (no) return no;
         const bug = await request.json().catch(() => null);
         if (!isBug(bug)) return reply(env, { error: 'not a bug' }, 400);
         const [, mine, newest] = await env.DB.batch<{ id: number }>([
@@ -47,6 +65,17 @@ export default {
           env.DB.prepare('SELECT MAX(id) AS id FROM bugs'),
         ]);
         return reply(env, { id: mine.results[0].id, count: newest.results[0].id }, 201);
+      }
+      if (at === 'POST /ideas') {
+        const no = await refuse(request, env, 2000);
+        if (no) return no;
+        const idea = await request.json().catch(() => null);
+        if (!isIdea(idea)) return reply(env, { error: 'not an idea' }, 400);
+        // A second try with the same key wins, in case the answers changed after a reply got lost.
+        await env.DB.prepare(`INSERT INTO ideas (key, lang, email, idea, who, stage, parts) VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT (key) DO UPDATE SET lang = excluded.lang, email = excluded.email, idea = excluded.idea, who = excluded.who, stage = excluded.stage, parts = excluded.parts`)
+          .bind(idea.key, idea.lang, idea.email, idea.idea, idea.who, idea.stage, idea.parts.join(',')).run();
+        return reply(env, { ok: true }, 201);
       }
       return reply(env, { error: 'nothing here' }, 404);
     } catch (error) {

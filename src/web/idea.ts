@@ -1,7 +1,8 @@
-/** "Got an idea?": every answer becomes a thread, and the threads become a plan and an email. */
+/** "Got an idea?": every answer becomes a thread, and the threads become a plan I can be sent. */
 import { email } from '../data/copy';
 import { closest, ideaCopy, parts, plan, proof, stages, who, type Line, type Part, type Stage, type Who } from '../data/idea';
 import type { Lang } from '../data/projects';
+import { ask } from './api';
 import { allCaught } from './collection';
 import { calm, clamp, fit, player, yarn } from './player';
 import type { Footing, Hold, Point } from './silk';
@@ -97,10 +98,16 @@ const wake = player(canvas, (dt) => {
 });
 addEventListener('resize', wake); addEventListener('yarn', wake); calm.addEventListener('change', wake);
 
-/* ---------- the plan and the email ---------- */
+/* ---------- the plan, and sending it ---------- */
 
 const form = $<HTMLFormElement>('#idea-form'), say = $<HTMLInputElement>('#idea-say');
-const first = $('#idea-first'), later = $('#idea-later'), status = $('#idea-copied');
+const first = $('#idea-first'), later = $('#idea-later'), status = $('#idea-note');
+const post = $<HTMLFormElement>('#idea-send'), address = $<HTMLInputElement>('#idea-email'), button = $<HTMLButtonElement>('#idea-send .primary');
+/** One key per idea, kept until it has gone through, so that a retry can't save it twice. */
+let key = crypto.randomUUID(), sending = false;
+/** Sent as it stands. Any change opens it up again. */
+let sent = false;
+const ready = () => { sent = false; button.removeAttribute('aria-disabled'); tell(''); };
 const items = new Map([...document.querySelectorAll<HTMLElement>('[data-line]')].map((li) => [li.dataset.line as Line, li]));
 const show = (kind: string, on: (id: string) => boolean) => { for (const el of document.querySelectorAll<HTMLElement>(`[data-${kind}]`)) el.hidden = !on(el.dataset[kind]!); };
 
@@ -116,8 +123,10 @@ const read = () => {
   return { has: new Set([...data.getAll('where'), ...data.getAll('needs')] as Part[]), audience: data.get('who') as Who | null, stage: data.get('stage') as Stage | null };
 };
 
+const tell = (words: string, bad = false) => { status.textContent = words; status.classList.toggle('bad', bad); };
+
 function update() {
-  const { has, audience, stage } = read(), body = letter(has, audience, stage);
+  const { has, audience, stage } = read();
   for (const s of web.spokes) if (s.on !== has.has(s.id)) {
     s.on = !s.on;
     if (s.on) { s.age = 0; errand = web.spokes.indexOf(s); sound.pluck(errand, 0.8); }
@@ -138,14 +147,24 @@ function update() {
   $('#idea-near').hidden = near.length === 0;
   for (const id of near) $(`[data-near="${id}"] .shares span`).textContent = proof.find((p) => p.id === id)!.has.filter((p) => has.has(p)).map((p) => tags.get(p)).join(', ');
 
-  $<HTMLAnchorElement>('#idea-send').href = `mailto:${email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(body.replaceAll('\n', '\r\n'))}`;
-  status.textContent = '';
+  if (!sending) ready();
 }
 form.addEventListener('input', update);
+address.addEventListener('input', () => { if (!sending) ready(); });
 form.addEventListener('submit', (e) => e.preventDefault());
+post.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (sending || sent) return;
+  const { has, audience, stage } = read(), to = address.value.trim();
+  sending = true; button.setAttribute('aria-disabled', 'true'); tell(t.sending);
+  const saved = await ask('/ideas', { key, lang, email: to, idea: say.value.trim(), who: audience, stage, parts: [...has] });
+  sending = false; sent = Boolean(saved);
+  if (!sent) button.removeAttribute('aria-disabled');
+  if (sent) { key = crypto.randomUUID(); tell(t.sent.replace('{email}', () => to)); sound.pluck(12, 0.6); } else tell(t.notSent.replace('{me}', email), true);
+});
 $('#idea-copy').addEventListener('click', async () => {
   const { has, audience, stage } = read();
-  try { await navigator.clipboard.writeText(letter(has, audience, stage)); status.textContent = t.copied; } catch { status.textContent = t.notCopied; }
+  try { await navigator.clipboard.writeText(letter(has, audience, stage)); tell(t.copied); } catch { tell(t.notCopied, true); }
 });
 // Browsers can bring answers back after a reload.
 update();

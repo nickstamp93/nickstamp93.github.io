@@ -4,7 +4,7 @@ My personal site: a spider's web of the apps I make. Live at <https://nickstamp9
 
 - `src/web/` has the web itself. `silk.ts` is a damped wave equation over an orb web, `spider.ts` finds a real thread for each of eight feet, `dew.ts` bends app icons through drops, `scene.ts` moves the forest behind the page, and `night.ts` is a sixty-second game that is switched off in `src/data/flags.ts`.
 - `src/data/` has all the words and projects, in English and Greek.
-- `worker/` is a small Cloudflare Worker for the shared web, where visitors leave bugs. The site works without it.
+- `worker/` is a small Cloudflare Worker for the shared web, where visitors leave bugs, and for the ideas they send. The rest of the site works without it.
 
 ```bash
 npm install
@@ -13,7 +13,9 @@ npm run typecheck
 npm run deploy     # builds and publishes to the gh-pages branch
 ```
 
-To run the Worker locally: `npx wrangler dev --port 8791 --var SITE:http://localhost:4391` inside `worker/`.
+To run the Worker locally: `npx wrangler dev --port 8791 --var SITE:http://localhost:4391` inside `worker/`, after `npx wrangler d1 migrations apply arachne --local`.
+
+To read the ideas people have sent, inside `worker/`: `npx wrangler d1 execute arachne --remote --command "SELECT * FROM ideas ORDER BY id DESC LIMIT 20"`.
 
 `public/app-ads.txt` has to stay at the root of the site. Ad networks read it to verify the apps.
 
