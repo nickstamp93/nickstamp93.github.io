@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/commissioner/full.css';
 import '../styles/site.css';
-import '../styles/xmas.css';
+import xmas from '../styles/xmas.css?url';
 import latin from '@fontsource-variable/commissioner/files/commissioner-latin-full-normal.woff2?url';
 import greek from '@fontsource-variable/commissioner/files/commissioner-greek-full-normal.woff2?url';
 import type { Lang } from '../data/projects';
@@ -22,8 +22,15 @@ const card = new URL(`/share-${lang}.png`, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* Before anything is drawn, so nothing jumps. The dates of the decorations live only here. */}
-    <script is:inline>(function (d) { var m = d.getMonth(); if (m === 11 || (m === 0 && d.getDate() < 7)) document.documentElement.dataset.xmas = ''; })(new Date());</script>
+    {/* Before anything is drawn, so nothing jumps. The dates of the decorations live only here, and their styles are fetched only then:
+        a written link holds the first paint, one added by script would not. */}
+    <script is:inline define:vars={{ xmas }}>
+      const now = new Date(), month = now.getMonth();
+      if (month === 11 || (month === 0 && now.getDate() < 7)) {
+        document.documentElement.dataset.xmas = '';
+        document.write(`<link rel="stylesheet" href="${xmas}">`);
+      }
+    </script>
     <meta name="theme-color" content="#050909" />
     {hidden && <meta name="robots" content="noindex" />}
     {!hidden && !bare && (

@@ -1,8 +1,7 @@
 /*
- * Christmas, 1 December to 6 January by the visitor's own calendar. Page.astro marks <html> with data-xmas before anything
- * is drawn; the rest of the year none of this shows, and none of its pictures are fetched.
+ * Christmas, 1 December to 6 January by the visitor's own calendar. Page.astro marks <html> with data-xmas and
+ * loads this file before anything is drawn; the rest of the year it is not fetched, and site.css hides the markup.
  */
-html:not([data-xmas]) :is(.snow, .garland, .tree) { display: none; }
 
 /* Falls behind the words. The lower parts of the home page are solid, so they carry their own copy: it is clipped to the
    part but placed by the window, so a flake keeps falling in the same line from one part to the next. */

@@ -564,3 +564,6 @@ footer nav svg { width: 18px; height: 18px; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .card, .idea-card, #toast, .job-art .device { transition: none; } #toast.here.up { animation: none; } }
+
+/* The Christmas decorations out of season. In season, Page.astro loads xmas.css. */
+html:not([data-xmas]) :is(.snow, .garland, .tree) { display: none; }
